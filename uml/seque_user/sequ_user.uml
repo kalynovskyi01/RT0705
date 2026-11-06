@@ -5,7 +5,7 @@ skinparam BoxPadding 10
 
 title Diagramme de sequence - Videotheque
 
-actor "Utilisateur" as User
+actor "User" as User
 participant "Application" as App
 database "MongoDB_movies" as DB_m
 database "MongoDB_users" as DB_u
@@ -17,7 +17,7 @@ App -> DB_u : Vérifier les identifiants
 DB_u --> App : Retourner le profil et rôle
 alt Administrateur
     App --> User : Accès Espace Admin
-else Utilisateur Standard
+else User Standard
     App --> User : Accès Espace Membre
 end
 

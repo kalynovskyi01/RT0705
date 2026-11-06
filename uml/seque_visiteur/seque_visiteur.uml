@@ -1,7 +1,7 @@
 @startuml
 title Diagramme de sequence - Videotheque
 
-actor Visiteur
+actor Guest
 
 participant "Application Flask / Jinja" as App
 database MongoDB_movies as DB_m
@@ -9,36 +9,36 @@ participant "API TMDB" as TMDB
 
 == 1. Consultation des contenus homepage ==
 
-Visiteur -> App : Consulter l'accueil
+Guest -> App : Consulter l'accueil
 App -> TMDB : Demander les tendances
 TMDB --> App : Retourner les films et series
-App --> Visiteur : Afficher les contenus
+App --> Guest : Afficher les contenus
 
 == 2. Rechercher un contenu ==
 
-Visiteur -> App: Rechercher un contenu
+Guest -> App: Rechercher un contenu
 App -> DB_m: Rechercher par titre
 DB_m --> App: Retourner les résultats
 
 alt Film trouvé dans la base locale
-    App --> Visiteur: Afficher les résultats
+    App --> Guest: Afficher les résultats
 else Film non trouvé dans DB_m
     App -> TMDB: Rechercher dans l'API TMDB
     TMDB --> App: Retourner les résultats de TMDB
-    App --> Visiteur: Afficher les résultats
+    App --> Guest: Afficher les résultats
 end
 
 == 3. Consulter les details ==
-Visiteur -> App: Consulter les détails
+Guest -> App: Consulter les détails
 App -> DB_m: Vérifier/Rechercher les détails dans la base
 DB_m --> App: Retourner les détails (ou vide)
 
 alt Détails trouvés dans la base locale
-    App --> Visiteur: Afficher les détails
+    App --> Guest: Afficher les détails
 else Détails non trouvés dans DB_m
     App -> TMDB: Demander les informations
     TMDB --> App: Retourner les détails
-    App --> Visiteur: Afficher les détails
+    App --> Guest: Afficher les détails
 end
 
 

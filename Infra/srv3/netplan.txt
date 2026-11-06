@@ -3,7 +3,7 @@ network:
     renderer: networkd
     ethernets:
         ens3:
-            addresses: [10.11.7.131/28]
+            addresses: [10.11.7.133/28]
             routes:
                 - to: default
                   via: 10.11.7.142
@@ -14,14 +14,3 @@ network:
 
 
 
-
-
-network:
-    version: 2
-    renderer: NetworkManager
-    ethernets:
-        eth0:
-            dhcp4: true
-            dhcp6: false
-	 -identifier: mac
-4@DpX9mp9?

@@ -22,10 +22,6 @@ Depuis son compte personnel, l'utilisateur peut consulter la liste de ses films 
 
 ##### Acteurs \& schéma général
 
-Flask fait le role de backend. L'API sera faite avec flask (pas fastAPI). Pour le rendre la page finale se sera Jinja. Alors Flask fait le role de backend(API) et frontend (jinja).
-
-\### Acteurs et schéma général
-
 
 
 Flask joue le rôle de backend et de frontend dans notre application.
@@ -45,4 +41,28 @@ Ainsi, Flask assurera deux rôles :
 \- \*\*Backend :\*\* gestion des données, des routes, de la logique métier et des interactions avec MongoDB et TMDB.
 
 \- \*\*Frontend :\*\* génération et affichage des pages HTML dynamiques à l'aide de Jinja.
+
+\### Acteurs du système
+
+
+
+Notre application de gestion d'une vidéothèque comporte deux acteurs principaux et un système externe :
+
+
+
+\*\*1. Visiteur :\*\* utilisateur non authentifié qui peut consulter les films et séries TV tendance, rechercher des contenus, consulter leurs fiches détaillées et créer un compte.
+
+
+
+\*\*2. Utilisateur authentifié :\*\* utilisateur disposant d'un compte qui peut accéder aux fonctionnalités du visiteur. Il peut également gérer son profil, ajouter ou supprimer des films et séries TV de ses favoris et consulter sa liste de favoris.
+
+
+
+\*\*3. TMDB :\*\* système externe qui fournit les données cinématographiques à notre application via son API REST. Il permet de récupérer les informations relatives aux films, aux séries TV, aux genres, aux affiches et aux acteurs.
+
+
+
+4 Administrateur
+
+Il va gérer le système dans le cas besoin. Ex: un film qui n'est pas disponible dans TMDB 
 

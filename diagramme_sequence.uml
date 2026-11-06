@@ -1,0 +1,80 @@
+
+
+
+@startuml
+title Diagramme de sequence - Videotheque
+
+actor Visiteur
+actor "Utilisateur authentifie" as User
+actor Administrateur as Admin
+
+participant "Application Flask / Jinja" as App
+database MongoDB_movies as DB_m
+database MongoDB_users as DB_u
+participant "API TMDB" as TMDB
+
+== 1. Consultation des contenus ==
+
+Visiteur -> App : Consulter l'accueil
+App -> TMDB : Demander les tendances
+TMDB --> App : Retourner les films et series
+App --> Visiteur : Afficher les contenus
+
+Visiteur -> App : Rechercher un contenu
+App -> TMDB : Rechercher par titre
+TMDB --> App : Retourner les resultats
+App --> Visiteur : Afficher les resultats
+
+Visiteur -> App : Consulter les details
+App -> TMDB : Demander les informations
+TMDB --> App : Retourner les details
+App --> Visiteur : Afficher les details
+
+== 2. Gestion du compte et des favoris ==
+
+User -> App : Se connecter
+App -> DB : Verifier les identifiants
+DB --> App : Retourner le resultat
+App --> User : Confirmer la connexion
+
+User -> App : Ajouter un favori
+App -> DB : Enregistrer le favori
+DB --> App : Confirmation
+App --> User : Confirmer l'ajout
+
+User -> App : Consulter ses favoris
+App -> DB : Recuperer les favoris
+DB --> App : Retourner la liste
+App --> User : Afficher les favoris
+
+User -> App : Supprimer un favori
+App -> DB : Supprimer le favori
+DB --> App : Confirmation
+App --> User : Confirmer la suppression
+
+== 3. Administration des contenus ==
+
+Admin -> App : Se connecter
+App -> DB : Verifier les droits administrateur
+DB --> App : Confirmer les droits
+App --> Admin : Ouvrir l'espace administration
+
+Admin -> App : Ajouter un film ou une serie
+App -> TMDB : Rechercher le contenu
+
+alt Contenu trouve sur TMDB
+    TMDB --> App : Retourner les informations
+    App --> Admin : Afficher les informations
+    Admin -> App : Valider l'ajout
+else Contenu absent de TMDB
+    TMDB --> App : Aucun resultat
+    App --> Admin : Demander une saisie manuelle
+    Admin -> App : Saisir les informations
+end
+
+App -> DB : Enregistrer le contenu
+DB --> App : Confirmation
+App --> Admin : Confirmer l'ajout
+
+@enduml
+

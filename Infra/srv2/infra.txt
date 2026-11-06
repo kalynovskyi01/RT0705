@@ -1,0 +1,6 @@
+Ubuntu srv:
+srv2:
+
+login:rt0705
+mdp:rt0705
+ip:10.11.7.132

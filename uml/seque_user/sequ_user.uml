@@ -1,0 +1,65 @@
+@startuml
+autonumber
+skinparam Linetype ortho
+skinparam BoxPadding 10
+
+title Diagramme de sequence - Videotheque
+
+actor "Utilisateur" as User
+participant "Application" as App
+database "MongoDB_movies" as DB_m
+database "MongoDB_users" as DB_u
+participant "API TMDB" as TMDB
+
+== 1. Authentification & Rôle ==
+User -> App : Saisir les identifiants
+App -> DB_u : Vérifier les identifiants
+DB_u --> App : Retourner le profil et rôle
+alt Administrateur
+    App --> User : Accès Espace Admin
+else Utilisateur Standard
+    App --> User : Accès Espace Membre
+end
+
+== 2. Gestion des Favoris ==
+User -> App : Ajouter / Supprimer un favori
+App -> DB_u : Mettre à jour les favoris
+DB_u --> App : Confirmation
+App --> User : Confirmer l'action
+
+User -> App : Consulter ses favoris
+App -> DB_u : Récupérer la liste
+DB_u --> App : Retourner les favoris
+App --> User : Afficher les favoris
+
+== 3. Accueil & Tendances ==
+User -> App : Consulter l'accueil
+App -> TMDB : Demander les tendances
+TMDB --> App : Retourner films/séries
+App --> User : Afficher les contenus
+
+== 4. Recherche de contenu ==
+User -> App : Rechercher un contenu
+App -> DB_m : Rechercher par titre
+DB_m --> App : Retourner les résultats
+alt Trouvé en local
+    App --> User : Afficher les résultats
+else Non trouvé en local
+    App -> TMDB : Rechercher via API TMDB
+    TMDB --> App : Retourner les résultats TMDB
+    App --> User : Afficher les résultats
+end
+
+== 5. Consultation des détails ==
+User -> App : Consulter les détails
+App -> DB_m : Vérifier en base locale
+DB_m --> App : Retourner les détails (ou vide)
+alt Trouvé en local
+    App --> User : Afficher les détails
+else Non trouvé en local
+    App -> TMDB : Demander les informations
+    TMDB --> App : Retourner les détails
+    App --> User : Afficher les détails
+end
+
+@enduml

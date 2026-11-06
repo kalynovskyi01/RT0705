@@ -1,0 +1,32 @@
+@startuml
+autonumber
+skinparam Linetype ortho
+skinparam BoxPadding 10
+
+title Diagramme de sequence - Admin
+actor "Utilisateur" as User
+participant "Application" as App
+database "MongoDB_movies" as DB_m
+database "MongoDB_users" as DB_u
+participant "API TMDB" as TMDB
+
+== 1. Authentification & Rôle ==
+User -> App : Saisir les identifiants
+App -> DB_u : Vérifier les identifiants
+DB_u --> App : Retourner le profil et rôle
+alt Administrateur
+    App --> User : Accès Espace Admin
+else Utilisateur Standard
+    App --> User : Accès Espace Membre
+end
+
+== 2 Actions Administrateur (Gestion Catalogue & Utilisateurs) ==
+ User -> App : Ajouter ou corriger un film
+ App -> DB_m : Enregistrer / Mettre à jour le film
+ DB_m --> App : Confirmation
+ App --> User : Confirmer l'action sur le fil
+ User -> App : Ajouter ou supprimer un utilisateur
+ App -> DB_u : Mettre à jour la liste des utilisateurs
+ DB_u --> App : Confirmation
+ App --> User : Confirmer la gestion du compte
+@enduml

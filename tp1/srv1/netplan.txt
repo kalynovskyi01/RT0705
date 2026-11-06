@@ -1,0 +1,27 @@
+network:
+    version: 2
+    renderer: networkd
+    ethernets:
+        ens3:
+            addresses: [10.11.7.131/28]
+            routes:
+                - to: default
+                  via: 10.11.7.142
+            nameservers:
+                addresses: [1.1.1.1, 8.8.4.4]
+            dhcp4: false
+            dhcp6: false
+
+
+
+
+
+network:
+    version: 2
+    renderer: NetworkManager
+    ethernets:
+        eth0:
+            dhcp4: true
+            dhcp6: false
+	 -identifier: mac
+4@DpX9mp9?

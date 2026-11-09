@@ -99,6 +99,38 @@
 
     </div>
 
+    <!-- Trailer Section -->
+
+    <section class="trailer-section">
+
+        <h2>Bande-annonce</h2>
+
+        {% if trailer %}
+
+            <div class="trailer-container">
+
+                <iframe
+                    src="https://www.youtube-nocookie.com/embed/{{ trailer }}"
+                    title="Bande-annonce de {{ movie.title }}"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    allowfullscreen>
+                </iframe>
+
+            </div>
+
+        {% else %}
+
+            <div class="no-trailer">
+                <p>Aucune bande-annonce disponible pour ce film.</p>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    <!-- Retour à l'accueil -->
+
     <a href="{{ url_for('index') }}" class="back-button">
         ← Retour aux films tendances
     </a>

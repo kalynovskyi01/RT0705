@@ -3,6 +3,7 @@ from dotenv import load_dotenv
 from config import Config
 from services.tmdb_service import TMDBService
 import requests
+from requests.exceptions import RequestException
 load_dotenv()
 
 app = Flask(__name__)
@@ -45,9 +46,18 @@ def movie_details(tmdb_id):
         print(f"TMDB Error: {e}")
         abort(502)
 
+    # Récupération de la bande-annonce
+    try:
+        trailer = tmdb.get_movie_trailer(tmdb_id)
+
+    except RequestException as e:
+        print(f"Trailer Error: {e}")
+        trailer = None
+
     return render_template(
         "movie.html",
         movie=movie,
+        trailer=trailer,
         image_url=TMDBService.IMAGE_URL,
         backdrop_url=TMDBService.BACKDROP_URL
     )

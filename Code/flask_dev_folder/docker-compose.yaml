@@ -1,0 +1,23 @@
+
+services:
+  flask-service:
+    build:
+      context: .
+      dockerfile: dockerfile
+
+    ports:
+      - "5005:5000"
+
+    env_file:
+      - .env
+
+    environment:
+      FLASK_DEBUG: "true"
+
+    volumes:
+      - flask_volume:/app
+
+    restart: unless-stopped
+
+volumes:
+  flask_volume:

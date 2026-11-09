@@ -33,35 +33,23 @@ def index():
 
 @app.route("/movie/<int:tmdb_id>")
 def movie_details(tmdb_id):
-
     try:
         movie = tmdb.get_movie_details(tmdb_id)
 
-    except requests.exceptions.HTTPError as e:
-        if e.response is not None and e.response.status_code == 404:
-            abort(404)
-        abort(502)
+        return render_template(
+            "movie.html",
+            movie=movie,
+            image_url=TMDBService.IMAGE_URL,
+            backdrop_url=TMDBService.BACKDROP_URL
+        )
 
-    except RequestException as e:
-        print(f"TMDB Error: {e}")
-        abort(502)
-
-    # Récupération de la bande-annonce
-    try:
-        trailer = tmdb.get_movie_trailer(tmdb_id)
-
-    except RequestException as e:
-        print(f"Trailer Error: {e}")
-        trailer = None
-
-    return render_template(
-        "movie.html",
-        movie=movie,
-        trailer=trailer,
-        image_url=TMDBService.IMAGE_URL,
-        backdrop_url=TMDBService.BACKDROP_URL
-    )
-
+    except requests.exceptions.RequestException as error:
+        return render_template(
+            "movie.html",
+            movie=None,
+            error=str(error)
+        ), 500
+        
 if __name__ == "__main__":
     app.run(
         host=Config.HOST,

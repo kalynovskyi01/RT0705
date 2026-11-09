@@ -105,12 +105,12 @@
 
         <h2>Bande-annonce</h2>
 
-        {% if trailer %}
+        {% if movie.trailer_path %}
 
             <div class="trailer-container">
 
                 <iframe
-                    src="https://www.youtube-nocookie.com/embed/{{ trailer }}"
+                    src="https://www.youtube-nocookie.com/embed/{{ movie.trailer_path }}"
                     title="Bande-annonce de {{ movie.title }}"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     referrerpolicy="strict-origin-when-cross-origin"

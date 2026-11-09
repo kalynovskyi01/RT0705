@@ -20,7 +20,7 @@
 
         {% for movie in movies %}
 
-        <a href="{{ url_for('movie_details', tmdb_id=movie.tmdb_id) }}"
+        <a href="{{ url_for('main.movie_details', tmdb_id=movie.tmdb_id) }}"
            class="movie-link">
 
             <article class="movie-card">

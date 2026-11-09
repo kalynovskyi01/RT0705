@@ -6,6 +6,7 @@ load_dotenv()
 from flask import Flask
 from config import Config
 from services.tmdb_service import TMDBService
+from repositories.movie_repository import MovieRepository
 from routes import main
 
 
@@ -18,6 +19,15 @@ def create_app():
 
     # Initialize the TMDB service
     app.extensions["tmdb_service"] = TMDBService()
+
+    # Initialize MongoDB repository
+    movie_repository = MovieRepository(
+        Config.MONGO_URI,
+        Config.MONGO_DATABASE
+    )
+
+    # Register application service
+    app.extensions["movie_repository"] = movie_repository
 
     # Register application routes
     app.register_blueprint(main)

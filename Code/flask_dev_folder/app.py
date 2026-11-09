@@ -2,7 +2,7 @@ from flask import Flask, render_template
 from dotenv import load_dotenv
 from config import Config
 from services.tmdb_service import TMDBService
-
+import requests
 load_dotenv()
 
 app = Flask(__name__)
@@ -30,6 +30,27 @@ def index():
         image_url=TMDBService.IMAGE_URL
     )
 
+@app.route("/movie/<int:tmdb_id>")
+def movie_details(tmdb_id):
+
+    try:
+        movie = tmdb.get_movie_details(tmdb_id)
+
+    except requests.exceptions.HTTPError as e:
+        if e.response is not None and e.response.status_code == 404:
+            abort(404)
+        abort(502)
+
+    except RequestException as e:
+        print(f"TMDB Error: {e}")
+        abort(502)
+
+    return render_template(
+        "movie.html",
+        movie=movie,
+        image_url=TMDBService.IMAGE_URL,
+        backdrop_url=TMDBService.BACKDROP_URL
+    )
 
 if __name__ == "__main__":
     app.run(

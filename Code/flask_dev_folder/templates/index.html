@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Accueil - RT0705_video{% endblock %}
+
+{% block content %}
+
+<section class="trending-section">
+
+    <div class="section-header">
+        <h1>Films tendances</h1>
+        <p>Les films les plus populaires du moment</p>
+    </div>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    <div class="movie-grid">
+
+        {% for movie in movies %}
+
+        <article class="movie-card">
+
+            {% if movie.poster_path %}
+
+                <img
+                    src="{{ image_url }}{{ movie.poster_path }}"
+                    alt="{{ movie.title }}"
+                    class="movie-poster"
+                >
+
+            {% else %}
+
+                <div class="no-poster">
+                    Pas d'image disponible
+                </div>
+
+            {% endif %}
+
+            <div class="movie-info">
+
+                <h2>{{ movie.title }}</h2>
+
+                <div class="movie-details">
+
+                    <span>
+                        {{ movie.release_date.year if movie.release_date else "Date inconnue" }}
+                    </span>
+
+                    <span class="rating">
+                        ★ {{ "%.1f"|format(movie.vote_average) }}
+                    </span>
+
+                </div>
+
+                <p class="overview">
+                    {{ movie.overview or "Aucune description disponible." }}
+                </p>
+
+            </div>
+
+        </article>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endblock %}

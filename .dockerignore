@@ -1,0 +1,10 @@
+.git
+.gitignore
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+project_env/
+__pycache__/
+*.pyc
+*.pyo

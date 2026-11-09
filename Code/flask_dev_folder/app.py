@@ -1,37 +1,32 @@
-from flask import Flask, render_template
 from dotenv import load_dotenv
-from config import Config
-from services.tmdb_service import TMDBService
 
+# Load environment variables before importing application modules
 load_dotenv()
 
-app = Flask(__name__)
+from flask import Flask
+from config import Config
+from services.tmdb_service import TMDBService
+from routes import main
 
-tmdb = TMDBService()
 
+def create_app():
+    # Create the Flask application
+    app = Flask(__name__)
 
-@app.route("/")
-def index():
+    # Load application configuration
+    app.config.from_object(Config)
 
-    try:
-        trending_movies = tmdb.get_trending_movies()
-        error = None
+    # Initialize the TMDB service
+    app.extensions["tmdb_service"] = TMDBService()
 
-    except Exception as e:
-        trending_movies = []
-        error = "Impossible de récupérer les films tendances."
+    # Register application routes
+    app.register_blueprint(main)
 
-        print(f"TMDB Error: {e}")
-
-    return render_template(
-        "index.html",
-        movies=trending_movies,
-        error=error,
-        image_url=TMDBService.IMAGE_URL
-    )
+    return app
 
 
 if __name__ == "__main__":
+    app = create_app()
     app.run(
         host=Config.HOST,
         port=Config.PORT,

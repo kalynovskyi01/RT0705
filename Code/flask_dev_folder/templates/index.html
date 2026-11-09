@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 
 {% block title %}Accueil - RT0705_video{% endblock %}
@@ -19,47 +20,52 @@
 
         {% for movie in movies %}
 
-        <article class="movie-card">
+        <a href="{{ url_for('main.movie_details', tmdb_id=movie.tmdb_id) }}"
+           class="movie-link">
 
-            {% if movie.poster_path %}
+            <article class="movie-card">
 
-                <img
-                    src="{{ image_url }}{{ movie.poster_path }}"
-                    alt="{{ movie.title }}"
-                    class="movie-poster"
-                >
+                {% if movie.poster_path %}
 
-            {% else %}
+                    <img
+                        src="{{ image_url }}{{ movie.poster_path }}"
+                        alt="{{ movie.title }}"
+                        class="movie-poster"
+                    >
 
-                <div class="no-poster">
-                    Pas d'image disponible
+                {% else %}
+
+                    <div class="no-poster">
+                        Pas d'image disponible
+                    </div>
+
+                {% endif %}
+
+                <div class="movie-info">
+
+                    <h2>{{ movie.title }}</h2>
+
+                    <div class="movie-details">
+
+                        <span>
+                            {{ movie.release_date.year if movie.release_date else "Date inconnue" }}
+                        </span>
+
+                        <span class="rating">
+                            ★ {{ "%.1f"|format(movie.vote_average) }}
+                        </span>
+
+                    </div>
+
+                    <p class="overview">
+                        {{ movie.overview or "Aucune description disponible." }}
+                    </p>
+
                 </div>
 
-            {% endif %}
+            </article>
 
-            <div class="movie-info">
-
-                <h2>{{ movie.title }}</h2>
-
-                <div class="movie-details">
-
-                    <span>
-                        {{ movie.release_date.year if movie.release_date else "Date inconnue" }}
-                    </span>
-
-                    <span class="rating">
-                        ★ {{ "%.1f"|format(movie.vote_average) }}
-                    </span>
-
-                </div>
-
-                <p class="overview">
-                    {{ movie.overview or "Aucune description disponible." }}
-                </p>
-
-            </div>
-
-        </article>
+        </a>
 
         {% endfor %}
 

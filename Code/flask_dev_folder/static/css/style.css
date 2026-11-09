@@ -126,3 +126,164 @@ body {
     color: #ff5555;
     margin-bottom: 20px;
 }
+
+.movie-link {
+    color: inherit;
+    text-decoration: none;
+    display: block;
+}
+
+.movie-link:hover {
+    color: inherit;
+}
+
+/* Movie detail page */
+
+.movie-detail {
+    min-height: 100vh;
+}
+
+.movie-hero {
+    background-color: #18181f;
+    background-size: cover;
+    background-position: center;
+    padding: 60px 8%;
+}
+
+.movie-hero-content {
+    display: flex;
+    align-items: flex-start;
+    gap: 45px;
+    max-width: 1200px;
+    margin: auto;
+}
+
+.detail-poster {
+    width: 300px;
+    min-width: 300px;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.movie-description {
+    max-width: 750px;
+}
+
+.movie-description h1 {
+    font-size: 40px;
+    margin-bottom: 10px;
+}
+
+.movie-description h3 {
+    color: #aaa;
+    margin-bottom: 25px;
+}
+
+.detail-meta {
+    display: flex;
+    gap: 25px;
+    margin-bottom: 30px;
+    color: #aaa;
+}
+
+.movie-description h2 {
+    font-size: 22px;
+    margin: 25px 0 12px;
+}
+
+.movie-description p {
+    color: #ccc;
+    line-height: 1.7;
+}
+
+.detail-information {
+    margin-top: 25px;
+}
+
+.detail-information p {
+    margin-bottom: 10px;
+}
+
+.detail-information strong {
+    color: white;
+}
+
+.genre-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.genre-tag {
+    background-color: #e50914;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+}
+
+.back-button {
+    display: inline-block;
+    margin: 35px 8%;
+    color: white;
+    text-decoration: none;
+    background-color: #292933;
+    padding: 12px 20px;
+    border-radius: 8px;
+}
+
+.back-button:hover {
+    background-color: #e50914;
+}
+
+@media (max-width: 768px) {
+
+    .movie-hero-content {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .detail-poster {
+        width: 220px;
+        min-width: 220px;
+    }
+
+    .movie-description h1 {
+        font-size: 28px;
+    }
+
+}
+/* Trailer section */
+
+.trailer-section {
+    padding: 40px 8%;
+}
+
+.trailer-section h2 {
+    font-size: 28px;
+    margin-bottom: 25px;
+}
+
+.trailer-container {
+    position: relative;
+    width: 100%;
+    max-width: 1000px;
+    aspect-ratio: 16 / 9;
+    background-color: #000;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.trailer-container iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+.no-trailer {
+    max-width: 1000px;
+    padding: 50px;
+    background-color: #1b1b23;
+    border-radius: 12px;
+    text-align: center;
+    color: #999;
+}

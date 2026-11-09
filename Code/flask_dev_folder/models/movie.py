@@ -19,7 +19,8 @@ class Movie:
     overview: str
     release_date: Optional[str]
     poster_path: Optional[str]
-    vote_average: float
+    vote_average: Optional[float] 
     original_language: str
+    trailer_path: Optional[str] = None
     directed_by: Optional[str] = None
     genres: list[Genre] = field(default_factory=list)

@@ -1,0 +1,140 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ movie.title }} - MovieHub{% endblock %}
+
+{% block content %}
+
+<section class="movie-detail">
+
+    <!-- Informations principales -->
+
+    <div class="movie-hero"
+         {% if movie.poster_path %}
+         style="background-image: linear-gradient(
+             to right, #101014 35%, rgba(16,16,20,0.75)
+         ), url('{{ image_url }}{{ movie.poster_path }}');"
+         {% endif %}>
+
+        <div class="movie-hero-content">
+
+            {% if movie.poster_path %}
+                <img
+                    src="{{ image_url }}{{ movie.poster_path }}"
+                    alt="{{ movie.title }}"
+                    class="detail-poster"
+                >
+            {% endif %}
+
+            <div class="movie-description">
+
+                <h1>{{ movie.title }}</h1>
+
+                <h3>{{ movie.original_title }}</h3>
+
+                <div class="detail-meta">
+
+                    <span>
+                        {{ movie.release_date.strftime('%d/%m/%Y')
+                           if movie.release_date else "Date inconnue" }}
+                    </span>
+
+                    <span class="rating">
+                        ★ {{ "%.1f"|format(movie.vote_average) }}/10
+                    </span>
+
+                </div>
+
+                <h2>Synopsis</h2>
+
+                <p>
+                    {{ movie.overview or "Aucun synopsis disponible." }}
+                </p>
+
+                <div class="detail-information">
+
+                    <p>
+                        <strong>Réalisateur :</strong>
+                        {{ movie.directed_by or "Inconnu" }}
+                    </p>
+
+                    <p>
+                        <strong>Langue originale :</strong>
+                        {{ movie.original_language.upper() }}
+                    </p>
+
+                    <p>
+                        <strong>Film pour adultes :</strong>
+                        {{ "Oui" if movie.adult else "Non" }}
+                    </p>
+
+                    <p>
+                        <strong>TMDB ID :</strong>
+                        {{ movie.tmdb_id }}
+                    </p>
+
+                </div>
+
+                <h2>Genres</h2>
+
+                <div class="genre-list">
+
+                    {% for genre in movie.genres %}
+
+                        <span class="genre-tag">
+                            {{ genre.name }}
+                        </span>
+
+                    {% else %}
+
+                        <span>Aucun genre disponible</span>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Trailer Section -->
+
+    <section class="trailer-section">
+
+        <h2>Bande-annonce</h2>
+
+        {% if movie.trailer_path %}
+
+            <div class="trailer-container">
+
+                <iframe
+                    src="https://www.youtube-nocookie.com/embed/{{ movie.trailer_path }}"
+                    title="Bande-annonce de {{ movie.title }}"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    allowfullscreen>
+                </iframe>
+
+            </div>
+
+        {% else %}
+
+            <div class="no-trailer">
+                <p>Aucune bande-annonce disponible pour ce film.</p>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    <!-- Retour à l'accueil -->
+
+    <a href="{{ url_for('main.index') }}" class="back-button">
+        ← Retour aux films tendances
+    </a>
+
+</section>
+
+{% endblock %}

@@ -4,7 +4,7 @@ from pymongo import MongoClient
 
 from models.tvshow import TVShow
 from models.movie import Genre
-
+import re
 
 class TVShowRepository:
 
@@ -106,3 +106,66 @@ class TVShowRepository:
             created_by=document.get("created_by", []),
             genres=genres
         )
+    
+    def search_by_name(self, query):
+        """
+        Search TV shows locally by name or original name.
+        Case-insensitive search.
+        """
+    
+        escaped_query = re.escape(query)
+    
+        documents = self.collection.find({
+            "$or": [
+                {
+                    "name": {
+                        "$regex": escaped_query,
+                        "$options": "i"
+                    }
+                },
+                {
+                    "original_name": {
+                        "$regex": escaped_query,
+                        "$options": "i"
+                    }
+                }
+            ]
+        }).limit(20)
+    
+        tvshows = []
+    
+        for document in documents:
+        
+            genres = [
+                Genre(
+                    id=genre["id"],
+                    name=genre["name"]
+                )
+                for genre in document.get("genres", [])
+            ]
+    
+            first_air_date = document.get("first_air_date")
+    
+            if first_air_date:
+                first_air_date = date.fromisoformat(first_air_date)
+    
+            tvshow = TVShow(
+                id=str(document["_id"]),
+                tmdb_id=document["tmdb_id"],
+                adult=document.get("adult", False),
+                name=document.get("name", ""),
+                original_name=document.get("original_name", ""),
+                overview=document.get("overview", ""),
+                first_air_date=first_air_date,
+                poster_path=document.get("poster_path"),
+                vote_average=document.get("vote_average"),
+                original_language=document.get("original_language", ""),
+                trailer_path=document.get("trailer_path"),
+                created_by=document.get("created_by", []),
+                genres=genres
+            )
+    
+            tvshows.append(tvshow)
+    
+        return tvshows
+

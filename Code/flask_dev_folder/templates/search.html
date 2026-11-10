@@ -1,0 +1,243 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="search-section">
+
+    <!-- Search header -->
+    <div class="search-header">
+
+        <h1>Rechercher un film ou une série</h1>
+
+        <p>Découvrez vos films et séries préférés.</p>
+
+        <!-- Search form -->
+        <form action="{{ url_for('main.search') }}"
+              method="GET"
+              class="search-form">
+
+            <input
+                type="search"
+                name="q"
+                placeholder="Nom d'un film ou d'une série..."
+                value="{{ query }}"
+                required
+            >
+
+            <button type="submit">
+                Rechercher
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- Error message -->
+    {% if error %}
+
+        <p class="search-error">
+            {{ error }}
+        </p>
+
+    {% endif %}
+
+
+    {% if query %}
+
+        <div class="search-header">
+            <h1>Résultats pour "{{ query }}"</h1>
+        </div>
+
+
+        {% if movies or tvshows %}
+
+
+            <!-- MOVIES -->
+            {% if movies %}
+
+                <div class="search-category">
+
+                    <h2>
+                        Films
+                        <span>({{ movies|length }})</span>
+                    </h2>
+
+                    <div class="movie-grid">
+
+                        {% for movie in movies %}
+
+                            <a
+                                href="{{ url_for('main.movie_details', tmdb_id=movie.tmdb_id) }}"
+                                class="movie-link"
+                            >
+
+                                <div class="movie-card">
+
+                                    {% if movie.poster_path %}
+
+                                        <img
+                                            src="{{ image_url }}{{ movie.poster_path }}"
+                                            alt="{{ movie.title }}"
+                                            class="movie-poster"
+                                            loading="lazy"
+                                        >
+
+                                    {% else %}
+
+                                        <div class="no-poster">
+                                            Affiche indisponible
+                                        </div>
+
+                                    {% endif %}
+
+
+                                    <div class="movie-info">
+
+                                        <span class="result-type">
+                                            Film
+                                        </span>
+
+                                        <h2>{{ movie.title }}</h2>
+
+                                        <div class="movie-details">
+
+                                            <span>
+                                                {% if movie.release_date %}
+                                                    {{ movie.release_date.year }}
+                                                {% else %}
+                                                    Date inconnue
+                                                {% endif %}
+                                            </span>
+
+                                            <span class="rating">
+                                                ★
+                                                {% if movie.vote_average is not none %}
+                                                    {{ "%.1f"|format(movie.vote_average) }}/10
+                                                {% else %}
+                                                    Non noté
+                                                {% endif %}
+                                            </span>
+
+                                        </div>
+
+                                        <p class="overview">
+                                            {{ movie.overview or "Aucun résumé disponible." }}
+                                        </p>
+
+                                    </div>
+
+                                </div>
+
+                            </a>
+
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+
+            <!-- TV SHOWS -->
+            {% if tvshows %}
+
+                <div class="search-category">
+
+                    <h2>
+                        Séries TV
+                        <span>({{ tvshows|length }})</span>
+                    </h2>
+
+                    <div class="movie-grid">
+
+                        {% for tvshow in tvshows %}
+
+                            <a
+                                href="{{ url_for('main.tvshow_details', tmdb_id=tvshow.tmdb_id) }}"
+                                class="movie-link"
+                            >
+
+                                <div class="movie-card">
+
+                                    {% if tvshow.poster_path %}
+
+                                        <img
+                                            src="{{ image_url }}{{ tvshow.poster_path }}"
+                                            alt="{{ tvshow.name }}"
+                                            class="movie-poster"
+                                            loading="lazy"
+                                        >
+
+                                    {% else %}
+
+                                        <div class="no-poster">
+                                            Affiche indisponible
+                                        </div>
+
+                                    {% endif %}
+
+
+                                    <div class="movie-info">
+
+                                        <span class="result-type">
+                                            Série TV
+                                        </span>
+
+                                        <h2>{{ tvshow.name }}</h2>
+
+                                        <div class="movie-details">
+
+                                            <span>
+                                                {% if tvshow.first_air_date %}
+                                                    {{ tvshow.first_air_date.year }}
+                                                {% else %}
+                                                    Date inconnue
+                                                {% endif %}
+                                            </span>
+
+                                            <span class="rating">
+                                                ★
+                                                {% if tvshow.vote_average is not none %}
+                                                    {{ "%.1f"|format(tvshow.vote_average) }}/10
+                                                {% else %}
+                                                    Non noté
+                                                {% endif %}
+                                            </span>
+
+                                        </div>
+
+                                        <p class="overview">
+                                            {{ tvshow.overview or "Aucun résumé disponible." }}
+                                        </p>
+
+                                    </div>
+
+                                </div>
+
+                            </a>
+
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+
+        {% else %}
+
+            <p class="no-results">
+                Aucun film ou série trouvé pour "{{ query }}".
+            </p>
+
+        {% endif %}
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

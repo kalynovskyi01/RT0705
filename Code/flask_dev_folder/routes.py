@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template, current_app, abort
 from requests.exceptions import RequestException
-
+from flask import request
 from services.tmdb_service import TMDBService
 
 
@@ -48,27 +48,39 @@ def index():
         ), 503
 
 
+
 @main.route("/movie/<int:tmdb_id>")
 def movie_details(tmdb_id):
     tmdb = current_app.extensions["tmdb_service"]
     repository = current_app.extensions["movie_repository"]
 
     try:
-        # First, search for the movie in MongoDB
+        # Chercher d'abord dans MongoDB
         movie = repository.find_by_tmdb_id(tmdb_id)
 
         if movie is not None:
-            # Movie found in MongoDB
-            print(f"Movie found in MongoDB: {movie.title}")
+            print(f"[MONGODB] Movie found: {movie.title}")
+
+            # Film fictif ou local : ne pas appeler TMDB
+            if tmdb_id == 0:
+                return render_template(
+                    "movie.html",
+                    movie=movie,
+                    image_url=TMDBService.IMAGE_URL,
+                    backdrop_url=TMDBService.BACKDROP_URL
+                )
 
         else:
-            # Movie not found: retrieve it from TMDB
-            print(f"Movie not found in MongoDB: {tmdb_id}")
+            print(f"[MONGODB] Movie not found: {tmdb_id}")
 
-            movie = tmdb.get_movie_details(tmdb_id)
+            if tmdb_id == 0:
+                abort(404, description="Movie not found.")
 
-            # Save the new movie in MongoDB
-            repository.save_if_not_exists(movie)
+        # Pour les vrais films, récupérer les détails TMDB
+        movie = tmdb.get_movie_details(tmdb_id)
+
+        # Enregistrer le film dans MongoDB s'il n'existe pas
+        repository.save_if_not_exists(movie)
 
         return render_template(
             "movie.html",
@@ -91,23 +103,34 @@ def tvshow_details(tmdb_id):
     repository = current_app.extensions["tvshow_repository"]
 
     try:
+        # Chercher d'abord dans MongoDB
         tvshow = repository.find_by_tmdb_id(tmdb_id)
 
-        if tvshow is None:
-            print(f"[MONGODB] TV Show not found: {tmdb_id}")
-        else:
+        if tvshow is not None:
             print(f"[MONGODB] TV Show found: {tvshow.name}")
 
-        # Retrieve complete information from TMDB
+            # Série fictive ou locale : ne pas appeler TMDB
+            if tmdb_id == 0:
+                return render_template(
+                    "tvshow.html",
+                    tvshow=tvshow,
+                    image_url=TMDBService.IMAGE_URL,
+                    backdrop_url=TMDBService.BACKDROP_URL
+                )
+
+        else:
+            print(f"[MONGODB] TV Show not found: {tmdb_id}")
+
+            if tmdb_id == 0:
+                abort(404, description="TV show not found.")
+
+        # Pour les vraies séries, récupérer les détails TMDB
         detailed_tvshow = tmdb.get_tvshow_details(tmdb_id)
 
-        # Insert or update MongoDB
+        # Mettre à jour MongoDB
         tvshow = repository.update(detailed_tvshow)
 
         print(f"[TMDB] Details updated: {tvshow.name}")
-        print(f"[TMDB] Creators: {tvshow.created_by}")
-        print(f"[TMDB] Genres: {tvshow.genres}")
-        print(f"[TMDB] Trailer: {tvshow.trailer_path}")
 
         return render_template(
             "tvshow.html",
@@ -121,3 +144,54 @@ def tvshow_details(tmdb_id):
             503,
             description="Unable to retrieve TV show details from TMDB."
         )
+
+
+@main.route("/search")
+def search():
+    query = request.args.get("q", "").strip()
+
+    movies = []
+    tvshows = []
+    error = None
+
+    if query:
+        # 1. Recherche dans MongoDB
+        movie_repository = current_app.extensions["movie_repository"]
+        tvshow_repository = current_app.extensions["tvshow_repository"]
+
+        movies = movie_repository.search_by_title(query)
+        tvshows = tvshow_repository.search_by_name(query)
+
+        # 2. Recherche complémentaire dans TMDB
+        tmdb = current_app.extensions["tmdb_service"]
+
+        try:
+            tmdb_movies = tmdb.search_movies(query)
+            tmdb_tvshows = tmdb.search_tvshows(query)
+
+            # 3. Fusion : les résultats MongoDB sont prioritaires
+            def merge_results(local_results, tmdb_results):
+                results = {
+                    item.tmdb_id: item
+                    for item in local_results
+                }
+
+                for item in tmdb_results:
+                    results.setdefault(item.tmdb_id, item)
+
+                return list(results.values())
+
+            movies = merge_results(movies, tmdb_movies)
+            tvshows = merge_results(tvshows, tmdb_tvshows)
+
+        except RequestException:
+            error = "Les résultats locaux sont affichés, mais TMDB est indisponible."
+
+    return render_template(
+        "search.html",
+        movies=movies,
+        tvshows=tvshows,
+        query=query,
+        image_url=TMDBService.IMAGE_URL,
+        error=error
+    )

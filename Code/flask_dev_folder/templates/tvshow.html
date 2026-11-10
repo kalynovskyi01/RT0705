@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}{{ tvshow.name }} - RT0705_video{% endblock %}
+
+{% block content %}
+
+<section class="movie-detail">
+
+    <!-- Informations principales -->
+    <div class="movie-hero"
+         {% if tvshow.poster_path %}
+         style="background-image: linear-gradient(
+             to right, #101014 35%, rgba(16, 16, 20, 0.75)
+         ), url('{{ image_url }}{{ tvshow.poster_path }}');"
+         {% endif %}>
+
+        <div class="movie-hero-content">
+
+            {% if tvshow.poster_path %}
+                <img
+                    src="{{ image_url }}{{ tvshow.poster_path }}"
+                    alt="{{ tvshow.name }}"
+                    class="detail-poster"
+                >
+            {% endif %}
+
+            <div class="movie-description">
+
+                <h1>{{ tvshow.name }}</h1>
+
+                <h3>{{ tvshow.original_name or "" }}</h3>
+
+                <div class="detail-meta">
+
+                    <span>
+                        {{ tvshow.first_air_date.strftime('%d/%m/%Y')
+                           if tvshow.first_air_date
+                           else "Date inconnue" }}
+                    </span>
+
+                    <span class="rating">
+                        ★ {{ "%.1f"|format(tvshow.vote_average or 0) }}/10
+                    </span>
+
+                </div>
+
+                <h2>Synopsis</h2>
+
+                <p>
+                    {{ tvshow.overview or "Aucun synopsis disponible." }}
+                </p>
+
+                <div class="detail-information">
+
+                    <p>
+                        <strong>Créateur :</strong>
+                        {{ tvshow.created_by | join(', ') if tvshow.created_by else 'Inconnu' }}
+                    </p>
+
+                    <p>
+                        <strong>Langue originale :</strong>
+                        {{ tvshow.original_language.upper()
+                           if tvshow.original_language
+                           else "Inconnue" }}
+                    </p>
+
+                    <p>
+                        <strong>TMDB ID :</strong>
+                        {{ tvshow.tmdb_id }}
+                    </p>
+
+                </div>
+
+                <h2>Genres</h2>
+
+                <div class="genre-list">
+
+                    {% for genre in tvshow.genres %}
+
+                        <span class="genre-tag">
+                            {{ genre.name }}
+                        </span>
+
+                    {% else %}
+
+                        <span>Aucun genre disponible</span>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Bande-annonce -->
+    <section class="trailer-section">
+
+        <h2>Bande-annonce</h2>
+
+        {% if tvshow.trailer_path %}
+
+            <div class="trailer-container">
+
+                <iframe
+                    src="https://www.youtube-nocookie.com/embed/{{ tvshow.trailer_path }}"
+                    title="Bande-annonce de {{ tvshow.name }}"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    allowfullscreen>
+                </iframe>
+
+            </div>
+
+        {% else %}
+
+            <div class="no-trailer">
+                <p>
+                    Aucune bande-annonce disponible pour cette série.
+                </p>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    <!-- Retour à l'accueil -->
+    <a href="{{ url_for('main.index') }}" class="back-button">
+        ← Retour à l'accueil
+    </a>
+
+</section>
+
+{% endblock %}

@@ -1,10 +1,10 @@
-
 {% extends "base.html" %}
 
 {% block title %}Accueil - RT0705_video{% endblock %}
 
 {% block content %}
 
+<!-- Section des films tendances -->
 <section class="trending-section">
 
     <div class="section-header">
@@ -20,52 +20,136 @@
 
         {% for movie in movies %}
 
-        <a href="{{ url_for('main.movie_details', tmdb_id=movie.tmdb_id) }}"
-           class="movie-link">
+            <a
+                href="{{ url_for('main.movie_details', tmdb_id=movie.tmdb_id) }}"
+                class="movie-link"
+            >
 
-            <article class="movie-card">
+                <article class="movie-card">
 
-                {% if movie.poster_path %}
+                    {% if movie.poster_path %}
 
-                    <img
-                        src="{{ image_url }}{{ movie.poster_path }}"
-                        alt="{{ movie.title }}"
-                        class="movie-poster"
-                    >
+                        <img
+                            src="{{ image_url }}{{ movie.poster_path }}"
+                            alt="{{ movie.title }}"
+                            class="movie-poster"
+                            loading="lazy"
+                        >
 
-                {% else %}
+                    {% else %}
 
-                    <div class="no-poster">
-                        Pas d'image disponible
+                        <div class="no-poster">
+                            Pas d'image disponible
+                        </div>
+
+                    {% endif %}
+
+                    <div class="movie-info">
+
+                        <h2>{{ movie.title }}</h2>
+
+                        <div class="movie-details">
+
+                            <span>
+                                {{ movie.release_date.year
+                                   if movie.release_date
+                                   else "Date inconnue" }}
+                            </span>
+
+                            <span class="rating">
+                                ★ {{ "%.1f"|format(movie.vote_average or 0) }}
+                            </span>
+
+                        </div>
+
+                        <p class="overview">
+                            {{ movie.overview or "Aucune description disponible." }}
+                        </p>
+
                     </div>
 
-                {% endif %}
+                </article>
 
-                <div class="movie-info">
+            </a>
 
-                    <h2>{{ movie.title }}</h2>
+        {% else %}
 
-                    <div class="movie-details">
+            <p>Aucun film disponible pour le moment.</p>
 
-                        <span>
-                            {{ movie.release_date.year if movie.release_date else "Date inconnue" }}
-                        </span>
+        {% endfor %}
 
-                        <span class="rating">
-                            ★ {{ "%.1f"|format(movie.vote_average) }}
-                        </span>
+    </div>
+
+</section>
+
+
+<!-- Section des séries tendances -->
+<section class="trending-section">
+
+    <div class="section-header">
+        <h1>Séries tendances</h1>
+        <p>Les séries les plus populaires du moment</p>
+    </div>
+
+    <div class="movie-grid">
+
+        {% for tvshow in tvshows %}
+
+            <a
+                href="{{ url_for('main.tvshow_details', tmdb_id=tvshow.tmdb_id) }}"
+                class="movie-link"
+            >
+
+                <article class="movie-card">
+
+                    {% if tvshow.poster_path %}
+
+                        <img
+                            src="{{ image_url }}{{ tvshow.poster_path }}"
+                            alt="{{ tvshow.name }}"
+                            class="movie-poster"
+                            loading="lazy"
+                        >
+
+                    {% else %}
+
+                        <div class="no-poster">
+                            Pas d'image disponible
+                        </div>
+
+                    {% endif %}
+
+                    <div class="movie-info">
+
+                        <h2>{{ tvshow.name }}</h2>
+
+                        <div class="movie-details">
+
+                            <span>
+                                {{ tvshow.first_air_date.year
+                                   if tvshow.first_air_date
+                                   else "Date inconnue" }}
+                            </span>
+
+                            <span class="rating">
+                                ★ {{ "%.1f"|format(tvshow.vote_average or 0) }}
+                            </span>
+
+                        </div>
+
+                        <p class="overview">
+                            {{ tvshow.overview or "Aucune description disponible." }}
+                        </p>
 
                     </div>
 
-                    <p class="overview">
-                        {{ movie.overview or "Aucune description disponible." }}
-                    </p>
+                </article>
 
-                </div>
+            </a>
 
-            </article>
+        {% else %}
 
-        </a>
+            <p>Aucune série disponible pour le moment.</p>
 
         {% endfor %}
 

@@ -19,4 +19,3 @@ class Config:
     # Flask API
     DEBUG = os.getenv("FLASK_DEBUG", "false").lower() == "true"
     HOST = "0.0.0.0"
-    PORT = int(os.getenv("PORT", "5001"))

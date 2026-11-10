@@ -1,0 +1,14 @@
+
+services:
+  flask-service:
+    build:
+      context: .
+      dockerfile: dockerfile
+
+    ports:
+      - "5001:5000"
+
+    env_file:
+      - .env
+
+    restart: unless-stopped

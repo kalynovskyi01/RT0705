@@ -33,9 +33,7 @@
                 <div class="detail-meta">
 
                     <span>
-                        {{ tvshow.first_air_date.strftime('%d/%m/%Y')
-                           if tvshow.first_air_date
-                           else "Date inconnue" }}
+                        {{ tvshow.first_air_date }}
                     </span>
 
                     <span class="rating">

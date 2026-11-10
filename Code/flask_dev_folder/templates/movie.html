@@ -54,18 +54,18 @@
                 <div class="detail-information">
 
                     <p>
-                        <strong>Réalisateur :</strong>
+                        <strong>Directed by :</strong>
                         {{ movie.directed_by or "Inconnu" }}
                     </p>
 
                     <p>
-                        <strong>Langue originale :</strong>
+                        <strong>Original language :</strong>
                         {{ movie.original_language.upper() }}
                     </p>
 
                     <p>
-                        <strong>Film pour adultes :</strong>
-                        {{ "Oui" if movie.adult else "Non" }}
+                        <strong>Movie for adults :</strong>
+                        {{ "Yes" if movie.adult else "No" }}
                     </p>
 
                     <p>
@@ -87,7 +87,9 @@
 
                     {% else %}
 
-                        <span>Aucun genre disponible</span>
+                        <span>
+                            No genres available
+                        </span>
 
                     {% endfor %}
 
@@ -103,7 +105,7 @@
 
     <section class="trailer-section">
 
-        <h2>Bande-annonce</h2>
+        <h2>Movie</h2>
 
         {% if movie.trailer_path %}
 
@@ -122,18 +124,13 @@
         {% else %}
 
             <div class="no-trailer">
-                <p>Aucune bande-annonce disponible pour ce film.</p>
+                <p>No video available for this movie</p>
             </div>
 
         {% endif %}
 
     </section>
 
-    <!-- Retour à l'accueil -->
-
-    <a href="{{ url_for('main.index') }}" class="back-button">
-        ← Retour aux films tendances
-    </a>
 
 </section>
 

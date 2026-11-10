@@ -1,15 +1,15 @@
 {% extends "base.html" %}
 
-{% block title %}Accueil - RT0705_video{% endblock %}
+{% block title %}Home - RT0705_video{% endblock %}
 
 {% block content %}
 
-<!-- Section des films tendances -->
+<!-- Trending movies section -->
 <section class="trending-section">
 
     <div class="section-header">
-        <h1>Films tendances</h1>
-        <p>Les films les plus populaires du moment</p>
+        <h1>Trending Movies</h1>
+        <p>The most popular movies right now</p>
     </div>
 
     {% if error %}
@@ -39,7 +39,7 @@
                     {% else %}
 
                         <div class="no-poster">
-                            Pas d'image disponible
+                            No image available
                         </div>
 
                     {% endif %}
@@ -53,7 +53,7 @@
                             <span>
                                 {{ movie.release_date.year
                                    if movie.release_date
-                                   else "Date inconnue" }}
+                                   else "Unknown date" }}
                             </span>
 
                             <span class="rating">
@@ -63,7 +63,7 @@
                         </div>
 
                         <p class="overview">
-                            {{ movie.overview or "Aucune description disponible." }}
+                            {{ movie.overview or "No description available." }}
                         </p>
 
                     </div>
@@ -74,7 +74,7 @@
 
         {% else %}
 
-            <p>Aucun film disponible pour le moment.</p>
+            <p>No movies available at the moment.</p>
 
         {% endfor %}
 
@@ -83,12 +83,12 @@
 </section>
 
 
-<!-- Section des séries tendances -->
+<!-- Trending TV shows section -->
 <section class="trending-section">
 
     <div class="section-header">
-        <h1>Séries tendances</h1>
-        <p>Les séries les plus populaires du moment</p>
+        <h1>Trending TV Shows</h1>
+        <p>The most popular TV shows right now</p>
     </div>
 
     <div class="movie-grid">
@@ -114,7 +114,7 @@
                     {% else %}
 
                         <div class="no-poster">
-                            Pas d'image disponible
+                            No image available
                         </div>
 
                     {% endif %}
@@ -128,7 +128,7 @@
                             <span>
                                 {{ tvshow.first_air_date.year
                                    if tvshow.first_air_date
-                                   else "Date inconnue" }}
+                                   else "Unknown date" }}
                             </span>
 
                             <span class="rating">
@@ -138,7 +138,7 @@
                         </div>
 
                         <p class="overview">
-                            {{ tvshow.overview or "Aucune description disponible." }}
+                            {{ tvshow.overview or "No description available." }}
                         </p>
 
                     </div>
@@ -149,7 +149,7 @@
 
         {% else %}
 
-            <p>Aucune série disponible pour le moment.</p>
+            <p>No TV shows available at the moment.</p>
 
         {% endfor %}
 

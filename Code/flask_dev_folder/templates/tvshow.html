@@ -53,12 +53,12 @@
                 <div class="detail-information">
 
                     <p>
-                        <strong>Créateur :</strong>
+                        <strong>Created by :</strong>
                         {{ tvshow.created_by | join(', ') if tvshow.created_by else 'Inconnu' }}
                     </p>
 
                     <p>
-                        <strong>Langue originale :</strong>
+                        <strong>Original language :</strong>
                         {{ tvshow.original_language.upper()
                            if tvshow.original_language
                            else "Inconnue" }}
@@ -83,7 +83,7 @@
 
                     {% else %}
 
-                        <span>Aucun genre disponible</span>
+                        <span>No genres available</span>
 
                     {% endfor %}
 
@@ -98,7 +98,7 @@
     <!-- Bande-annonce -->
     <section class="trailer-section">
 
-        <h2>Bande-annonce</h2>
+        <h2>Video</h2>
 
         {% if tvshow.trailer_path %}
 
@@ -118,18 +118,13 @@
 
             <div class="no-trailer">
                 <p>
-                    Aucune bande-annonce disponible pour cette série.
+                    No video available for this TV show
                 </p>
             </div>
 
         {% endif %}
 
     </section>
-
-    <!-- Retour à l'accueil -->
-    <a href="{{ url_for('main.index') }}" class="back-button">
-        ← Retour à l'accueil
-    </a>
 
 </section>
 

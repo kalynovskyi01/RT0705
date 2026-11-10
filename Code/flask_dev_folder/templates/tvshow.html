@@ -54,7 +54,7 @@
 
                     <p>
                         <strong>Créateur :</strong>
-                        {{ tvshow.created_by or "Inconnu" }}
+                        {{ tvshow.created_by | join(', ') if tvshow.created_by else 'Inconnu' }}
                     </p>
 
                     <p>
@@ -62,11 +62,6 @@
                         {{ tvshow.original_language.upper()
                            if tvshow.original_language
                            else "Inconnue" }}
-                    </p>
-
-                    <p>
-                        <strong>Nombre de saisons :</strong>
-                        {{ tvshow.number_of_seasons or "?" }}
                     </p>
 
                     <p>

@@ -1,3 +1,4 @@
+
 from datetime import date
 from pymongo import MongoClient
 
@@ -14,8 +15,8 @@ class TVShowRepository:
 
         self.collection.create_index("tmdb_id", unique=True)
 
-    def save_if_not_exists(self, tvshow):
-        tvshow_data = {
+    def _to_document(self, tvshow):
+        return {
             "tmdb_id": tvshow.tmdb_id,
             "adult": tvshow.adult,
             "name": tvshow.name,
@@ -36,9 +37,30 @@ class TVShowRepository:
             ]
         }
 
+    def save_if_not_exists(self, tvshow):
+        tvshow_data = self._to_document(tvshow)
+
         self.collection.update_one(
             {"tmdb_id": tvshow.tmdb_id},
             {"$setOnInsert": tvshow_data},
+            upsert=True
+        )
+
+        document = self.collection.find_one(
+            {"tmdb_id": tvshow.tmdb_id}
+        )
+
+        if document:
+            tvshow.id = str(document["_id"])
+
+        return tvshow
+
+    def update(self, tvshow):
+        tvshow_data = self._to_document(tvshow)
+
+        self.collection.update_one(
+            {"tmdb_id": tvshow.tmdb_id},
+            {"$set": tvshow_data},
             upsert=True
         )
 

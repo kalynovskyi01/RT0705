@@ -84,6 +84,7 @@ def movie_details(tmdb_id):
         )
 
 
+
 @main.route("/tvshow/<int:tmdb_id>")
 def tvshow_details(tmdb_id):
     tmdb = current_app.extensions["tmdb_service"]
@@ -92,14 +93,21 @@ def tvshow_details(tmdb_id):
     try:
         tvshow = repository.find_by_tmdb_id(tmdb_id)
 
-        if tvshow is not None:
+        if tvshow is None:
+            print(f"[MONGODB] TV Show not found: {tmdb_id}")
+        else:
             print(f"[MONGODB] TV Show found: {tvshow.name}")
 
-        else:
-            print(f"[TMDB] TV Show not found in MongoDB: {tmdb_id}")
+        # Retrieve complete information from TMDB
+        detailed_tvshow = tmdb.get_tvshow_details(tmdb_id)
 
-            tvshow = tmdb.get_tvshow_details(tmdb_id)
-            repository.save_if_not_exists(tvshow)
+        # Insert or update MongoDB
+        tvshow = repository.update(detailed_tvshow)
+
+        print(f"[TMDB] Details updated: {tvshow.name}")
+        print(f"[TMDB] Creators: {tvshow.created_by}")
+        print(f"[TMDB] Genres: {tvshow.genres}")
+        print(f"[TMDB] Trailer: {tvshow.trailer_path}")
 
         return render_template(
             "tvshow.html",

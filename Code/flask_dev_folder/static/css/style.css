@@ -1,3 +1,8 @@
+
+/* ========================================
+   GLOBAL
+======================================== */
+
 * {
     margin: 0;
     padding: 0;
@@ -8,17 +13,33 @@ body {
     background-color: #101014;
     color: #ffffff;
     font-family: Arial, sans-serif;
+    min-height: 100vh;
 }
 
-/* Navigation */
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button,
+input {
+    font-family: inherit;
+}
+
+
+/* ========================================
+   NAVIGATION
+======================================== */
 
 .navbar {
-    height: 75px;
+    min-height: 75px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 8%;
+    gap: 25px;
+    padding: 15px 8%;
     background-color: #18181f;
+    flex-wrap: wrap;
 }
 
 .logo {
@@ -26,19 +47,75 @@ body {
     font-size: 26px;
     font-weight: bold;
     text-decoration: none;
+    white-space: nowrap;
 }
 
 .nav-links {
     display: flex;
+    align-items: center;
     gap: 30px;
 }
 
 .nav-links a {
     color: #ffffff;
     text-decoration: none;
+    transition: color 0.3s;
 }
 
-/* Trending */
+.nav-links a:hover {
+    color: #e50914;
+}
+
+
+/* ========================================
+   SEARCH FORM
+======================================== */
+
+.search-form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.search-form input {
+    width: 280px;
+    padding: 11px 15px;
+    border: 1px solid #33333d;
+    border-radius: 8px;
+    background-color: #101014;
+    color: white;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.3s;
+}
+
+.search-form input:focus {
+    border-color: #e50914;
+}
+
+.search-form input::placeholder {
+    color: #888;
+}
+
+.search-form button {
+    padding: 11px 18px;
+    border: none;
+    border-radius: 8px;
+    background-color: #e50914;
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background-color 0.3s;
+}
+
+.search-form button:hover {
+    background-color: #b80710;
+}
+
+
+/* ========================================
+   TRENDING SECTION
+======================================== */
 
 .trending-section {
     padding: 50px 8%;
@@ -57,7 +134,10 @@ body {
     color: #999;
 }
 
-/* Movie grid */
+
+/* ========================================
+   MOVIE AND TV SHOW GRIDS
+======================================== */
 
 .movie-grid {
     display: grid;
@@ -69,17 +149,20 @@ body {
     background-color: #1b1b23;
     border-radius: 12px;
     overflow: hidden;
-    transition: transform 0.3s;
+    transition: transform 0.3s, box-shadow 0.3s;
 }
 
 .movie-card:hover {
     transform: translateY(-7px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
 }
 
 .movie-poster {
+    display: block;
     width: 100%;
     height: 300px;
     object-fit: cover;
+    background-color: #292933;
 }
 
 .no-poster {
@@ -88,6 +171,8 @@ body {
     align-items: center;
     justify-content: center;
     color: #999;
+    background-color: #292933;
+    text-align: center;
 }
 
 .movie-info {
@@ -102,6 +187,7 @@ body {
 .movie-details {
     display: flex;
     justify-content: space-between;
+    gap: 10px;
     color: #aaa;
     font-size: 13px;
     margin-bottom: 15px;
@@ -109,22 +195,17 @@ body {
 
 .rating {
     color: #ffc107;
+    white-space: nowrap;
 }
 
 .overview {
     color: #aaa;
     font-size: 13px;
     line-height: 1.5;
-
     display: -webkit-box;
     -webkit-line-clamp: 4;
     -webkit-box-orient: vertical;
     overflow: hidden;
-}
-
-.error {
-    color: #ff5555;
-    margin-bottom: 20px;
 }
 
 .movie-link {
@@ -137,7 +218,61 @@ body {
     color: inherit;
 }
 
-/* Movie detail page */
+
+/* ========================================
+   SEARCH RESULTS
+======================================== */
+
+.search-section {
+    padding: 50px 8%;
+}
+
+.search-header {
+    margin-bottom: 40px;
+}
+
+.search-header h1 {
+    font-size: 30px;
+    margin-bottom: 12px;
+}
+
+.search-header p {
+    color: #999;
+}
+
+.search-category {
+    margin-bottom: 50px;
+}
+
+.search-category h2 {
+    font-size: 24px;
+    margin-bottom: 25px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #292933;
+}
+
+.search-category h2 span {
+    color: #e50914;
+}
+
+.no-results {
+    color: #999;
+    margin: 20px 0;
+    font-size: 15px;
+}
+
+.search-error {
+    color: #ff5555;
+    background-color: #291719;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 25px;
+}
+
+
+/* ========================================
+   DETAIL PAGES
+======================================== */
 
 .movie-detail {
     min-height: 100vh;
@@ -181,6 +316,7 @@ body {
 
 .detail-meta {
     display: flex;
+    flex-wrap: wrap;
     gap: 25px;
     margin-bottom: 30px;
     color: #aaa;
@@ -221,6 +357,11 @@ body {
     font-size: 13px;
 }
 
+
+/* ========================================
+   BACK BUTTON
+======================================== */
+
 .back-button {
     display: inline-block;
     margin: 35px 8%;
@@ -229,30 +370,17 @@ body {
     background-color: #292933;
     padding: 12px 20px;
     border-radius: 8px;
+    transition: background-color 0.3s;
 }
 
 .back-button:hover {
     background-color: #e50914;
 }
 
-@media (max-width: 768px) {
 
-    .movie-hero-content {
-        flex-direction: column;
-        align-items: center;
-    }
-
-    .detail-poster {
-        width: 220px;
-        min-width: 220px;
-    }
-
-    .movie-description h1 {
-        font-size: 28px;
-    }
-
-}
-/* Trailer section */
+/* ========================================
+   TRAILER
+======================================== */
 
 .trailer-section {
     padding: 40px 8%;
@@ -286,4 +414,199 @@ body {
     border-radius: 12px;
     text-align: center;
     color: #999;
+}
+
+
+/* ========================================
+   ERROR MESSAGES
+======================================== */
+
+.error {
+    color: #ff5555;
+    margin-bottom: 20px;
+}
+
+
+/* ========================================
+   RESPONSIVE DESIGN - TABLETS
+======================================== */
+
+@media (max-width: 992px) {
+
+    .navbar {
+        padding: 15px 5%;
+    }
+
+    .trending-section,
+    .search-section {
+        padding: 40px 5%;
+    }
+
+    .movie-hero {
+        padding: 45px 5%;
+    }
+
+    .movie-hero-content {
+        gap: 30px;
+    }
+
+    .detail-poster {
+        width: 250px;
+        min-width: 250px;
+    }
+
+    .movie-description h1 {
+        font-size: 32px;
+    }
+}
+
+
+/* ========================================
+   RESPONSIVE DESIGN - MOBILE
+======================================== */
+
+@media (max-width: 768px) {
+
+    .navbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 18px;
+    }
+
+    .logo {
+        text-align: center;
+    }
+
+    .nav-links {
+        justify-content: center;
+    }
+
+    .search-form {
+        width: 100%;
+    }
+
+    .search-form input {
+        width: auto;
+        flex: 1;
+        min-width: 0;
+    }
+
+    .search-form button {
+        white-space: nowrap;
+    }
+
+    .trending-section,
+    .search-section {
+        padding: 30px 5%;
+    }
+
+    .section-header h1,
+    .search-header h1 {
+        font-size: 26px;
+    }
+
+    .movie-grid {
+        grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+        gap: 15px;
+    }
+
+    .movie-poster,
+    .no-poster {
+        height: 230px;
+    }
+
+    .movie-info {
+        padding: 12px;
+    }
+
+    .movie-info h2 {
+        font-size: 16px;
+    }
+
+    .movie-hero-content {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .detail-poster {
+        width: 220px;
+        min-width: 220px;
+    }
+
+    .movie-description {
+        width: 100%;
+    }
+
+    .movie-description h1 {
+        font-size: 28px;
+    }
+
+    .detail-meta {
+        gap: 15px;
+    }
+
+    .trailer-section {
+        padding: 30px 5%;
+    }
+
+    .trailer-section h2 {
+        font-size: 23px;
+    }
+
+    .back-button {
+        margin: 25px 5%;
+    }
+}
+
+
+/* ========================================
+   RESPONSIVE DESIGN - SMALL PHONES
+======================================== */
+
+@media (max-width: 400px) {
+
+    .movie-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .movie-poster,
+    .no-poster {
+        height: 200px;
+    }
+
+    .movie-details {
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .search-form {
+        flex-wrap: wrap;
+    }
+
+    .search-form input {
+        width: 100%;
+        flex: auto;
+    }
+
+    .search-form button {
+        width: 100%;
+    }
+}
+
+
+/* Search result type */
+
+.result-type {
+    display: inline-block;
+    color: #e50914;
+    font-size: 12px;
+    font-weight: bold;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+}
+
+.search-header .search-form {
+    margin-top: 25px;
 }

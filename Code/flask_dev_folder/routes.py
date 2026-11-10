@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template, current_app, abort
 from requests.exceptions import RequestException
-
+from flask import request
 from services.tmdb_service import TMDBService
 
 
@@ -121,3 +121,30 @@ def tvshow_details(tmdb_id):
             503,
             description="Unable to retrieve TV show details from TMDB."
         )
+
+@main.route("/search")
+def search():
+    query = request.args.get("q", "").strip()
+
+    movies = []
+    tvshows = []
+    error = None
+
+    if query:
+        tmdb = current_app.extensions["tmdb_service"]
+
+        try:
+            movies = tmdb.search_movies(query)
+            tvshows = tmdb.search_tvshows(query)
+
+        except RequestException:
+            error = "Unable to search. Please try again later."
+
+    return render_template(
+        "search.html",
+        movies=movies,
+        tvshows=tvshows,
+        query=query,
+        image_url=TMDBService.IMAGE_URL,
+        error=error
+    )

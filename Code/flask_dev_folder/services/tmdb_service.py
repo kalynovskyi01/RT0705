@@ -88,6 +88,76 @@ class TMDBService:
 
         return movies
 
+    # Search movies by title
+    def search_movies(self, query):
+
+        data = self._request(
+            "/search/movie",
+            params={
+                "query": query,
+                "language": "en-US",
+                "include_adult": False
+            }
+        )
+
+        movies = []
+
+        for item in data.get("results", []):
+
+            movie = Movie(
+                id=None,
+                tmdb_id=item["id"],
+                adult=item.get("adult", False),
+                title=item.get("title", ""),
+                original_title=item.get("original_title", ""),
+                overview=item.get("overview", ""),
+                release_date=self._parse_date(
+                    item.get("release_date")
+                ),
+                poster_path=item.get("poster_path"),
+                vote_average=item.get("vote_average", 0),
+                original_language=item.get("original_language", "")
+            )
+
+            movies.append(movie)
+
+        return movies
+
+        # Search TV shows by name
+    def search_tvshows(self, query):
+
+        data = self._request(
+            "/search/tv",
+            params={
+                "query": query,
+                "language": "en-US",
+                "include_adult": False
+            }
+        )
+
+        tvshows = []
+
+        for item in data.get("results", []):
+
+            tvshow = TVShow(
+                id=None,
+                tmdb_id=item["id"],
+                adult=item.get("adult", False),
+                name=item.get("name", ""),
+                original_name=item.get("original_name", ""),
+                overview=item.get("overview", ""),
+                first_air_date=self._parse_date(
+                    item.get("first_air_date")
+                ),
+                poster_path=item.get("poster_path"),
+                vote_average=item.get("vote_average", 0),
+                original_language=item.get("original_language", "")
+            )
+
+            tvshows.append(tvshow)
+
+        return tvshows
+    
     # Retrieve movie details, credits and videos
     def get_movie_details(self, tmdb_id):
 

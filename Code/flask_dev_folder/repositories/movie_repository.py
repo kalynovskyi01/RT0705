@@ -1,6 +1,7 @@
 from pymongo import MongoClient
 from datetime import date
 from models.movie import Movie, Genre
+import re
 
 
 class MovieRepository:
@@ -134,3 +135,65 @@ class MovieRepository:
             directed_by=document.get("directed_by"),
             genres=genres
         )
+
+    def search_by_title(self, query):
+        """
+        Search movies locally by title or original title.
+        Case-insensitive search.
+        """
+    
+        escaped_query = re.escape(query)
+    
+        documents = self.collection.find({
+            "$or": [
+                {
+                    "title": {
+                        "$regex": escaped_query,
+                        "$options": "i"
+                    }
+                },
+                {
+                    "original_title": {
+                        "$regex": escaped_query,
+                        "$options": "i"
+                    }
+                }
+            ]
+        }).limit(20)
+    
+        movies = []
+    
+        for document in documents:
+        
+            genres = [
+                Genre(
+                    id=genre["id"],
+                    name=genre["name"]
+                )
+                for genre in document.get("genres", [])
+            ]
+    
+            release_date = document.get("release_date")
+    
+            if release_date:
+                release_date = date.fromisoformat(release_date)
+    
+            movie = Movie(
+                id=str(document["_id"]),
+                tmdb_id=document["tmdb_id"],
+                adult=document.get("adult", False),
+                title=document.get("title", ""),
+                original_title=document.get("original_title", ""),
+                overview=document.get("overview", ""),
+                release_date=release_date,
+                poster_path=document.get("poster_path"),
+                vote_average=document.get("vote_average"),
+                original_language=document.get("original_language", ""),
+                trailer_path=document.get("trailer_path"),
+                directed_by=document.get("directed_by"),
+                genres=genres
+            )
+    
+            movies.append(movie)
+    
+        return movies

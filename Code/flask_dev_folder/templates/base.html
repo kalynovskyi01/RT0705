@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 
@@ -15,11 +16,31 @@
 
     <header>
         <nav class="navbar">
-            <a href="/" class="logo">RT0705 video</a>
+
+            <a href="{{ url_for('main.index') }}" class="logo">
+                RT0705 video
+            </a>
 
             <div class="nav-links">
-                <a href="/">Home page</a>
+                <a href="{{ url_for('main.index') }}">Home page</a>
             </div>
+
+            <form action="{{ url_for('main.search') }}"
+                  method="GET"
+                  class="search-form">
+
+                <input
+                    type="search"
+                    name="q"
+                    placeholder="Rechercher un film ou une série..."
+                    aria-label="Rechercher un film ou une série"
+                    required
+                >
+
+                <button type="submit">Rechercher</button>
+
+            </form>
+
         </nav>
     </header>
 
@@ -28,4 +49,5 @@
     </main>
 
 </body>
+
 </html>

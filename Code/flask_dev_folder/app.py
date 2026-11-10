@@ -1,14 +1,13 @@
 from dotenv import load_dotenv
-
-# Load environment variables before importing application modules
-load_dotenv()
-
 from flask import Flask
 from config import Config
 from services.tmdb_service import TMDBService
 from repositories.movie_repository import MovieRepository
+from repositories.tvshow_repository import TVShowRepository
 from routes import main
 
+
+load_dotenv()
 
 def create_app():
     # Create the Flask application
@@ -26,8 +25,13 @@ def create_app():
         Config.MONGO_DATABASE
     )
 
+    tvshow_repository = TVShowRepository(
+        Config.MONGO_URI,
+        Config.MONGO_DATABASE
+    )
     # Register application service
     app.extensions["movie_repository"] = movie_repository
+    app.extensions["tvshow_repository"] = tvshow_repository
 
     # Register application routes
     app.register_blueprint(main)

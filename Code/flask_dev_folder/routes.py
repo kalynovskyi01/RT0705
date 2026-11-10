@@ -3,6 +3,7 @@ from requests.exceptions import RequestException
 
 from services.tmdb_service import TMDBService
 
+
 # Create the routes blueprint
 main = Blueprint("main", __name__)
 
@@ -11,19 +12,29 @@ main = Blueprint("main", __name__)
 def index():
     tmdb = current_app.extensions["tmdb_service"]
     repository = current_app.extensions["movie_repository"]
+    tvshow_repository = current_app.extensions["tvshow_repository"]
 
     try:
         # Save movies that do not exist in MongoDB
         all_movies = tmdb.get_trending_movies()
         movies = all_movies[:5]  # Limit to the first 5 movies
 
+        # Save tvshows that do not exist in MongoDB
+        all_tvshows = tmdb.get_trending_tvshows()
+        tvshows = all_tvshows[:5]  # Limit to the first 5 tvshows
+
         # Save movies that do not exist in MongoDB
         for movie in movies:
             repository.save_if_not_exists(movie)
 
+        # Save tvshows that do not exist in MongoDB
+        for tvshow in tvshows:
+            tvshow_repository.save_if_not_exists(tvshow)
+
         return render_template(
             "index.html",
             movies=movies,
+            tvshows=tvshows,
             image_url=TMDBService.IMAGE_URL
         )
 
@@ -31,6 +42,7 @@ def index():
         return render_template(
             "index.html",
             movies=[],
+            tvshows=[],
             image_url=TMDBService.IMAGE_URL,
             error="Unable to retrieve movies from TMDB."
         ), 503
@@ -69,4 +81,35 @@ def movie_details(tmdb_id):
         abort(
             503,
             description="Unable to retrieve movie details from TMDB."
+        )
+
+
+@main.route("/tvshow/<int:tmdb_id>")
+def tvshow_details(tmdb_id):
+    tmdb = current_app.extensions["tmdb_service"]
+    repository = current_app.extensions["tvshow_repository"]
+
+    try:
+        tvshow = repository.find_by_tmdb_id(tmdb_id)
+
+        if tvshow is not None:
+            print(f"[MONGODB] TV Show found: {tvshow.name}")
+
+        else:
+            print(f"[TMDB] TV Show not found in MongoDB: {tmdb_id}")
+
+            tvshow = tmdb.get_tvshow_details(tmdb_id)
+            repository.save_if_not_exists(tvshow)
+
+        return render_template(
+            "tvshow.html",
+            tvshow=tvshow,
+            image_url=TMDBService.IMAGE_URL,
+            backdrop_url=TMDBService.BACKDROP_URL
+        )
+
+    except RequestException:
+        abort(
+            503,
+            description="Unable to retrieve TV show details from TMDB."
         )

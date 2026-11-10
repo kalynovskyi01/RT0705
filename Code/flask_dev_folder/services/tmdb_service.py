@@ -4,6 +4,7 @@ import requests
 
 from datetime import datetime
 from models.movie import Movie, Genre
+from models.tvshow import TVShow
 
 
 class TMDBService:
@@ -142,7 +143,92 @@ class TMDBService:
 
         return movie
 
-    # Extract the director's name from the credits
+    # Retrieve trending TV shows from TMDB
+    def get_trending_tvshows(self):
+
+        data = self._request(
+            "/trending/tv/day",
+            params={"language": "en-US"}
+        )
+
+        tvshows = []
+
+        for item in data.get("results", []):
+
+            # Create a TVShow object from the API response
+            tvshow = TVShow(
+                id=None,
+                tmdb_id=item["id"],
+                adult=item.get("adult", False),
+                name=item.get("name", ""),
+                original_name=item.get("original_name", ""),
+                overview=item.get("overview", ""),
+                first_air_date=self._parse_date(
+                    item.get("first_air_date")
+                ),
+                poster_path=item.get("poster_path"),
+                vote_average=item.get("vote_average", 0),
+                original_language=item.get("original_language", "")
+            )
+
+            tvshows.append(tvshow)
+
+        return tvshows
+
+    # Retrieve TV show details and videos in a single request
+    def get_tvshow_details(self, tmdb_id):
+
+        data = self._request(
+            f"/tv/{tmdb_id}",
+            params={
+                "language": "en-US",
+                "append_to_response": "videos"
+            }
+        )
+
+        # Retrieve the YouTube trailer key
+        trailer_path = self._get_trailer(
+            data.get("videos", {})
+        )
+
+        # Convert TMDB genres into Genre objects
+        genres = [
+            Genre(
+                id=genre["id"],
+                name=genre["name"]
+            )
+            for genre in data.get("genres", [])
+        ]
+
+        # Retrieve the creators' names
+        created_by = [
+            creator.get("name", "")
+            for creator in data.get("created_by", [])
+            if creator.get("name")
+        ]
+
+        # Create the TVShow object
+        tvshow = TVShow(
+            id=None,
+            tmdb_id=data["id"],
+            adult=data.get("adult", False),
+            name=data.get("name", ""),
+            original_name=data.get("original_name", ""),
+            overview=data.get("overview", ""),
+            first_air_date=self._parse_date(
+                data.get("first_air_date")
+            ),
+            poster_path=data.get("poster_path"),
+            trailer_path=trailer_path,
+            vote_average=data.get("vote_average", 0),
+            original_language=data.get("original_language", ""),
+            created_by=created_by,
+            genres=genres
+        )
+
+        return tvshow
+
+    # Extract the director's name from the movie credits
     def _get_director(self, credits):
 
         for person in credits.get("crew", []):

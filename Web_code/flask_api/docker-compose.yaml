@@ -1,6 +1,6 @@
 
 services:
-  flask-service:
+  flask-api:
     build:
       context: .
       dockerfile: dockerfile

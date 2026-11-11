@@ -610,3 +610,162 @@ input {
 .search-header .search-form {
     margin-top: 25px;
 }
+
+/* ========================================
+   AUTHENTICATION PAGES
+======================================== */
+
+.auth-section {
+    min-height: 75vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 50px 20px;
+}
+
+.auth-container {
+    width: 100%;
+    max-width: 450px;
+    padding: 35px;
+    background-color: #1b1b23;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.auth-container h1 {
+    text-align: center;
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+
+.auth-subtitle {
+    text-align: center;
+    color: #999;
+    margin-bottom: 30px;
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.auth-form label {
+    color: #ccc;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.auth-form input {
+    width: 100%;
+    padding: 13px 15px;
+    margin-top: 8px;
+    border: 1px solid #33333d;
+    border-radius: 8px;
+    background-color: #101014;
+    color: white;
+    font-size: 14px;
+    outline: none;
+}
+
+.auth-form input:focus {
+    border-color: #e50914;
+}
+
+.auth-button {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 8px;
+    background-color: #e50914;
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.auth-button:hover {
+    background-color: #b80710;
+}
+
+.auth-footer {
+    text-align: center;
+    color: #999;
+    margin-top: 25px;
+    font-size: 14px;
+}
+
+.auth-footer a {
+    color: #e50914;
+}
+
+.auth-footer a:hover {
+    text-decoration: underline;
+}
+
+/* ========================================
+   FLASH MESSAGES
+======================================== */
+
+.flash-messages {
+    width: 84%;
+    max-width: 600px;
+    margin: 20px auto;
+}
+
+.flash-message {
+    padding: 14px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    background-color: #292933;
+}
+
+.flash-message.success {
+    color: #7ee2a8;
+    background-color: #172a20;
+}
+
+.flash-message.error {
+    color: #ff7777;
+    background-color: #291719;
+}
+
+/* ========================================
+   PROFILE PAGE
+======================================== */
+
+.profile-section {
+    max-width: 900px;
+    margin: 50px auto;
+    padding: 0 20px;
+}
+
+.profile-container {
+    background-color: #1b1b23;
+    padding: 35px;
+    border-radius: 12px;
+}
+
+.profile-container h1 {
+    margin-bottom: 25px;
+}
+
+.profile-info p {
+    margin-bottom: 18px;
+    color: #ccc;
+}
+
+.profile-info strong {
+    color: white;
+}
+
+@media (max-width: 768px) {
+    .auth-container {
+        padding: 25px 20px;
+    }
+
+    .profile-container {
+        padding: 25px 20px;
+    }
+}

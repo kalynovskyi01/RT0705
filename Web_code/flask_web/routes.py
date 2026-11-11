@@ -1,7 +1,9 @@
-
-from flask import Blueprint, render_template, current_app, abort, request
+from flask import (
+    Blueprint, render_template, current_app,
+    abort, request, redirect, url_for,
+    session, flash
+)
 from requests.exceptions import RequestException
-
 from services.api_service import APIService
 
 
@@ -118,3 +120,79 @@ def search():
         image_url=APIService.IMAGE_URL,
         error=error
     )
+
+@main.route("/register", methods=["GET", "POST"])
+def register():
+
+    if request.method == "POST":
+        data = {
+            "username": request.form.get("username", "").strip(),
+            "email": request.form.get("email", "").strip(),
+            "password": request.form.get("password", ""),
+            "first_name": request.form.get("first_name", "").strip(),
+            "last_name": request.form.get("last_name", "").strip()
+        }
+
+        users_api = current_app.extensions["users_api_service"]
+        result, status = users_api.register(data)
+
+        if status == 201:
+            flash("Registration successful. You can now log in.", "success")
+            return redirect(url_for("main.login"))
+
+        flash(result.get("error", "Registration failed."), "error")
+
+    return render_template("register.html")
+
+@main.route("/login", methods=["GET", "POST"])
+def login():
+
+    if request.method == "POST":
+        data = {
+            "email": request.form.get("email", "").strip(),
+            "password": request.form.get("password", "")
+        }
+
+        users_api = current_app.extensions["users_api_service"]
+        result, status = users_api.login(data)
+
+        if status == 200:
+            user = result.get("user", {})
+
+            session.clear()
+            session["user_id"] = user.get("id")
+            session["username"] = user.get("username")
+
+            flash("Welcome back!", "success")
+            return redirect(url_for("main.index"))
+
+        flash(result.get("error", "Invalid email or password."), "error")
+
+    return render_template("login.html")
+
+@main.route("/logout")
+def logout():
+
+    session.clear()
+    flash("You have been logged out.", "success")
+
+    return redirect(url_for("main.index"))
+
+@main.route("/profile")
+def profile():
+
+    if "user_id" not in session:
+        return redirect(url_for("main.login"))
+
+    users_api = current_app.extensions["users_api_service"]
+
+    result, status = users_api.get_profile(session["user_id"])
+
+    if status != 200:
+        flash("Unable to retrieve your profile.", "error")
+        return redirect(url_for("main.index"))
+
+    return render_template(
+        "profile.html",
+        user=result.get("user")
+    )  

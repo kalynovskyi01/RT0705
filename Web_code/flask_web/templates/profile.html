@@ -1,0 +1,47 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Profile - RT0705 video{% endblock %}
+
+{% block content %}
+
+<section class="profile-section">
+
+    <div class="profile-container">
+
+        <h1>My Profile</h1>
+
+        <div class="profile-info">
+
+            <p>
+                <strong>Username:</strong>
+                {{ user.username }}
+            </p>
+
+            <p>
+                <strong>Email:</strong>
+                {{ user.email }}
+            </p>
+
+            <p>
+                <strong>First name:</strong>
+                {{ user.profile.first_name }}
+            </p>
+
+            <p>
+                <strong>Last name:</strong>
+                {{ user.profile.last_name }}
+            </p>
+
+            <p>
+                <strong>Member since:</strong>
+                {{ user.created_at[:10] }}
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

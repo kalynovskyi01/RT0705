@@ -1,0 +1,58 @@
+
+{% extends "base.html" %}
+
+{% block title %}Register - RT0705 video{% endblock %}
+
+{% block content %}
+
+<section class="auth-section">
+
+    <div class="auth-container">
+
+        <h1>Create an account</h1>
+        <p class="auth-subtitle">Join RT0705 video</p>
+
+        <form method="POST" class="auth-form">
+
+            <label>
+                Username
+                <input type="text" name="username" required>
+            </label>
+
+            <label>
+                Email
+                <input type="email" name="email" required>
+            </label>
+
+            <label>
+                First name
+                <input type="text" name="first_name">
+            </label>
+
+            <label>
+                Last name
+                <input type="text" name="last_name">
+            </label>
+
+            <label>
+                Password
+                <input type="password" name="password"
+                       minlength="8" required>
+            </label>
+
+            <button type="submit" class="auth-button">
+                Register
+            </button>
+
+        </form>
+
+        <p class="auth-footer">
+            Already have an account?
+            <a href="{{ url_for('main.login') }}">Login</a>
+        </p>
+
+    </div>
+
+</section>
+
+{% endblock %}

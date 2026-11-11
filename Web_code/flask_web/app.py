@@ -1,6 +1,7 @@
 from flask import Flask
 from config import Config
 from services.api_service import APIService
+from services.users_api_service import UsersAPIService
 from routes import main
 
 
@@ -10,6 +11,9 @@ def create_app():
     app.config.from_object(Config)
 
     app.extensions["api_service"] = APIService()
+    
+    # Users API
+    app.extensions["users_api_service"] = UsersAPIService()
 
     app.register_blueprint(main)
 

@@ -1,0 +1,82 @@
+ 
+{% extends "base.html" %}
+
+{% block title %}My Favorites - RT0705_video{% endblock %}
+
+{% block content %}
+
+<section class="favorites-section">
+
+    <h1>My Favorites ♥</h1>
+
+    <!-- MOVIES -->
+    <div class="favorites-category">
+        <h2>Movies</h2>
+
+        {% if movies %}
+        <div class="movie-grid">
+            {% for movie in movies %}
+            <div class="movie-card">
+
+                <a href="{{ url_for('main.movie_details', tmdb_id=movie.tmdb_id) }}">
+                    {% if movie.poster_path %}
+                    <img src="{{ image_url }}{{ movie.poster_path }}"
+                         alt="{{ movie.title }}">
+                    {% endif %}
+                    <h3>{{ movie.title }}</h3>
+                </a>
+
+                <form method="POST"
+                      action="{{ url_for('main.remove_favorite',
+                          category='movies',
+                          tmdb_id=movie.tmdb_id) }}">
+                    <button type="submit" class="remove-favorite">
+                        ♥ Remove from Favorites
+                    </button>
+                </form>
+
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p>You have no favorite movies yet.</p>
+        {% endif %}
+    </div>
+
+    <!-- TV SHOWS -->
+    <div class="favorites-category">
+        <h2>TV Shows</h2>
+
+        {% if tvshows %}
+        <div class="movie-grid">
+            {% for show in tvshows %}
+            <div class="movie-card">
+
+                <a href="{{ url_for('main.tvshow_details', tmdb_id=show.tmdb_id) }}">
+                    {% if show.poster_path %}
+                    <img src="{{ image_url }}{{ show.poster_path }}"
+                         alt="{{ show.name }}">
+                    {% endif %}
+                    <h3>{{ show.name }}</h3>
+                </a>
+
+                <form method="POST"
+                      action="{{ url_for('main.remove_favorite',
+                          category='tvshows',
+                          tmdb_id=show.tmdb_id) }}">
+                    <button type="submit" class="remove-favorite">
+                        ♥ Remove from Favorites
+                    </button>
+                </form>
+
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p>You have no favorite TV shows yet.</p>
+        {% endif %}
+    </div>
+
+</section>
+
+{% endblock %}

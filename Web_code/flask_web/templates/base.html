@@ -26,6 +26,7 @@
                 {% if session.get('user_id') %}
                     <a href="{{ url_for('main.profile') }}">My profile</a>
                     <a href="{{ url_for('main.logout') }}">Logout</a>
+                    <a href="{{ url_for('main.favorites') }}">My favorites</a>
                 {% else %}
                     <a href="{{ url_for('main.login') }}">Login</a>
                     <a href="{{ url_for('main.register') }}">Register</a>

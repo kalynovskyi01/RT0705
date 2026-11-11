@@ -1,4 +1,4 @@
-
+ 
 {% extends "base.html" %}
 
 {% block title %}{{ movie.title }} - MovieHub{% endblock %}
@@ -6,8 +6,6 @@
 {% block content %}
 
 <section class="movie-detail">
-
-    <!-- Informations principales -->
 
     <div class="movie-hero"
          {% if movie.poster_path %}
@@ -33,15 +31,11 @@
                 <h3>{{ movie.original_title }}</h3>
 
                 <div class="detail-meta">
-
-                    <span>
-                        {{ movie.release_date}}
-                    </span>
+                    <span>{{ movie.release_date }}</span>
 
                     <span class="rating">
                         ★ {{ "%.1f"|format(movie.vote_average) }}/10
                     </span>
-
                 </div>
 
                 <h2>Synopsis</h2>
@@ -72,44 +66,47 @@
                         {{ movie.tmdb_id }}
                     </p>
 
+                    {% if session.get("user_id") %}
+                    <form method="POST"
+                          action="{{ url_for(
+                              'main.add_favorite',
+                              category='movies',
+                              tmdb_id=movie.tmdb_id
+                          ) }}">
+                        <button type="submit" class="favorite-button">
+                            ♥ Add to Favorites
+                        </button>
+                    </form>
+                    {% else %}
+                    <p>
+                        <a href="{{ url_for('main.login') }}">
+                            Log in to add this movie to your favorites.
+                        </a>
+                    </p>
+                    {% endif %}
+
                 </div>
 
                 <h2>Genres</h2>
 
                 <div class="genre-list">
-
                     {% for genre in movie.genres %}
-
-                        <span class="genre-tag">
-                            {{ genre.name }}
-                        </span>
-
+                        <span class="genre-tag">{{ genre.name }}</span>
                     {% else %}
-
-                        <span>
-                            No genres available
-                        </span>
-
+                        <span>No genres available</span>
                     {% endfor %}
-
                 </div>
 
             </div>
-
         </div>
-
     </div>
-
-    <!-- Trailer Section -->
 
     <section class="trailer-section">
 
         <h2>Movie</h2>
 
         {% if movie.trailer_path %}
-
             <div class="trailer-container">
-
                 <iframe
                     src="https://www.youtube-nocookie.com/embed/{{ movie.trailer_path }}"
                     title="Bande-annonce de {{ movie.title }}"
@@ -117,19 +114,14 @@
                     referrerpolicy="strict-origin-when-cross-origin"
                     allowfullscreen>
                 </iframe>
-
             </div>
-
         {% else %}
-
             <div class="no-trailer">
                 <p>No video available for this movie</p>
             </div>
-
         {% endif %}
 
     </section>
-
 
 </section>
 

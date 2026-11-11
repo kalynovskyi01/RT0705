@@ -66,7 +66,21 @@
                         <strong>TMDB ID :</strong>
                         {{ tvshow.tmdb_id }}
                     </p>
+                    <p>
+    <strong>TMDB ID:</strong>
+    {{ tvshow.tmdb_id }}
+</p>
 
+<form method="POST"
+      action="{{ url_for('main.add_favorite',
+                         category='tvshows',
+                         tmdb_id=tvshow.tmdb_id) }}">
+
+    <button type="submit" class="favorite-button">
+        ♥ Add to Favorites
+    </button>
+
+</form>
                 </div>
 
                 <h2>Genres</h2>

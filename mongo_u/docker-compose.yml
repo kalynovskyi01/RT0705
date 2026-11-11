@@ -1,0 +1,13 @@
+services:
+  mongo:
+    image: mongo:9.0.4
+    restart: always
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${LOGIN}
+      MONGO_INITDB_ROOT_PASSWORD: ${PASSWORD}
+    ports:
+      - 27018:27017
+    volumes:
+      - db_volume_u:/data/db
+volumes:
+  db_volume_u:

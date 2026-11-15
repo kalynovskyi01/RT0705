@@ -1,3 +1,4 @@
 .env
 project_env
 __pycache__
+certs

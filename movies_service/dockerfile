@@ -1,0 +1,14 @@
+FROM python:3.15-slim
+
+WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+
+COPY flask_api/requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY flask_api/ .
+EXPOSE 5000
+
+# Run the app
+CMD ["python", "app.py"]

@@ -3,8 +3,7 @@
 dockerfile
 docker-compose.yaml
 .dockerignore
-flask_web/.env
-flask_web/.dockerignore
+.env
 nginx/certs/
 __pycache__/
 *.pyc

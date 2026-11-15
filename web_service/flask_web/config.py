@@ -12,5 +12,4 @@ class Config:
     MONGO_DATABASE = os.getenv("MONGO_DATABASE")
     
     DEBUG = os.getenv("FLASK_DEBUG", "false").lower() == "true"
-    HOST = "0.0.0.0"
-    PORT = 5000
+  

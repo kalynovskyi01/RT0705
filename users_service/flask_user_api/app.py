@@ -17,4 +17,4 @@ def health():
 
 
 if __name__ == "__main__":
-    app.run(host=Config.HOST, debug=Config.DEBUG)
+    app.run(debug=Config.DEBUG)

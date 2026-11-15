@@ -19,7 +19,6 @@ class Config:
 
     # Flask API
     DEBUG = os.getenv("FLASK_DEBUG", "false").lower() == "true"
-    HOST = "0.0.0.0"
 
 client = MongoClient(
     Config.MONGO_URI,

@@ -56,7 +56,4 @@ def create_app():
 if __name__ == "__main__":
     app = create_app()
 
-    app.run(
-        host=Config.HOST,
-        debug=Config.DEBUG
-    )
+    app.run(debug=Config.DEBUG)

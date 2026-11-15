@@ -25,7 +25,7 @@ db.createRole({
 
 db.createUser({
     user: "rt0705_users",
-    pwd: process.env.MONGO_USERS_PASSWORD,
+    pwd: process.env.MONGO_API_PASSWORD,
     roles: [
         {
             role: "rt0705UserRole",

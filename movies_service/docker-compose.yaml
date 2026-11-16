@@ -5,23 +5,33 @@ services:
       context: .
       dockerfile: dockerfile
 
-    ports:
-      - "5001:5000"
     env_file:
       - .env
 
     restart: unless-stopped
+
+  nginx:
+    image: nginx:stable-alpine
+    ports:
+      - "5001:443"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/certs:/etc/nginx/certs:ro
+    depends_on:
+      - flask-api-movies
+    restart: unless-stopped
+
   db_movies:
-   image: mongo:9.0.4
-   restart: always
-   environment:
-     MONGO_INITDB_ROOT_USERNAME: ${MONGO_LOGIN}
-     MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
-     MONGO_API_PASSWORD: ${MONGO_API_PASSWORD}
-   ports:
-     - 127.0.0.1:27017:27017
-   volumes:
-     - db_volume:/data/db
-     - ./init.js:/docker-entrypoint-initdb.d/init.js
+    image: mongo:9.0.4
+    restart: always
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_LOGIN}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
+      MONGO_API_PASSWORD: ${MONGO_API_PASSWORD}
+    ports:
+      - 127.0.0.1:27017:27017
+    volumes:
+      - db_volume:/data/db
+      - ./init.js:/docker-entrypoint-initdb.d/init.js
 volumes:
   db_volume:

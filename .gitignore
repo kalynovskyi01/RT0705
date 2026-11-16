@@ -10,6 +10,7 @@ __pycache__/
 .coverage
 coverage.xml
 certs/
+web_service/api-certs/
 *.crt
 *.key
 *.pem

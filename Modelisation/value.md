@@ -70,15 +70,15 @@ DEBUG=false
 
 ```dotenv
 SECRET_KEY=CLE_FLASK_WEB_A_REMPLACER
-API_BASE_URL=http://nginx:8080
-USERS_API_URL=http://nginx:8080
+API_BASE_URL=https://10.11.7.132:5001
+USERS_API_URL=https://10.11.7.133:5002
 USERS_API_SECRET=MEME_SECRET_QUE_USERS_API_A_REMPLACER
 FLASK_DEBUG=false
 ```
 
-- Dans le Compose Web, ces deux adresses sont remplacées par
-  `http://nginx:8080`. Nginx transmet `/api/users/` à srv3 et `/api/` à srv2.
-  Le port `8080` n'est accessible que sur le réseau Docker du service Web.
+- L'application Web contacte directement les Nginx API de srv2 et srv3 en
+  HTTPS. Le Compose Web monte `web_service/api-certs/api-ca-bundle.crt` et le
+  définit comme bundle d'autorités pour vérifier leurs certificats auto-signés.
 - `USERS_API_SECRET` doit être identique à la valeur de `USERS_API_SECRET`
   dans `users_service/.env`.
 - `SECRET_KEY` doit être propre au service Web et généré aléatoirement.

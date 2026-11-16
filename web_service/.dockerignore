@@ -16,6 +16,7 @@ docker-compose.yaml
 **/.mypy_cache/
 **/.ruff_cache/
 **/certs/
+api-certs/
 **/*.crt
 **/*.key
 **/*.pem

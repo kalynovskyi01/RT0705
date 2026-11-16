@@ -5,13 +5,22 @@ services:
       context: .
       dockerfile: dockerfile
 
-    ports:
-      - "5002:5000"
-
     env_file:
       - .env
 
     restart: unless-stopped
+
+  nginx:
+    image: nginx:stable-alpine
+    ports:
+      - "5002:443"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/certs:/etc/nginx/certs:ro
+    depends_on:
+      - flask-api-users
+    restart: unless-stopped
+
   db_users:
     image: mongo:9.0.4
     restart: always

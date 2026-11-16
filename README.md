@@ -18,37 +18,51 @@ L'application est répartie en trois services Flask, chacun déployé avec
 Docker Compose sur un serveur distinct.
 
 ```text
-Navigateur
-    | HTTPS :443
-    v
-srv1 — Nginx — Web Flask/Gunicorn :5000
-                    | HTTP :5001
-                    +--------------------> srv2 — API Films/Séries
-                    |                               |
-                    |                               +--> MongoDB
-                    |
-                    | HTTP :5002
-                    +--------------------> srv3 — API Utilisateurs
-                                                    |
-                                                    +--> MongoDB
+Navigateur ── HTTPS :443 ──> srv1 — Nginx
+                                 ├── /          ──> Web Flask/Gunicorn :5000
+                                 ├── /api/users/ ──> HTTPS :5002 ──> srv3 — Nginx
+                                 │                                      └── API Users :5000 ──> MongoDB
+                                 └── /api/       ──> HTTPS :5001 ──> srv2 — Nginx
+                                                                        └── API Movies :5000 ──> MongoDB
+
+Web Flask ── HTTP :8080 (réseau Docker privé) ──> Nginx srv1 ──> APIs HTTPS
 ```
 
 | Serveur | Adresse privée | Responsabilité | Port publié |
 |---|---|---|---:|
 | srv1 | `10.11.7.131` | Nginx et interface Web | `443` |
-| srv2 | `10.11.7.132` | API Films/Séries et base MongoDB | `5001` |
-| srv3 | `10.11.7.133` | API Utilisateurs et base MongoDB | `5002` |
+| srv2 | `10.11.7.132` | Nginx HTTPS, API Films/Séries et base MongoDB | `5001` |
+| srv3 | `10.11.7.133` | Nginx HTTPS, API Utilisateurs et base MongoDB | `5002` |
 
-**Interface Web (srv1).** Nginx reçoit les connexions HTTPS et transmet les
-requêtes à l'application Flask, exécutée par Gunicorn sur le réseau Docker
-interne.
+**Interface Web et reverse proxy (srv1).** Nginx reçoit les connexions HTTPS
+sur le port `443`. Il transmet `/` à l'application Flask, exécutée par Gunicorn
+sur le réseau Docker interne, `/api/users/` à l'API Utilisateurs et les autres
+chemins `/api/` à l'API Films/Séries. Il écoute aussi sur le port `8080` pour
+les appels internes du conteneur Web ; ce port n'est pas publié sur l'hôte.
 
 **API Films/Séries (srv2).** Cette API récupère les informations de TMDB et
-fournit les routes de consultation, de recherche et de détail. Elle utilise
-sa base MongoDB locale.
+fournit les routes de consultation, de recherche et de détail. Nginx reçoit
+les requêtes HTTPS sur le port hôte `5001` et les transmet au conteneur Flask
+sur le port interne `5000`. L'API utilise sa base MongoDB locale.
 
 **API Utilisateurs (srv3).** Cette API gère les comptes et les
-favoris. Elle utilise une base MongoDB distincte.
+favoris. Nginx reçoit les requêtes HTTPS sur le port hôte `5002` et les
+transmet au conteneur Flask sur le port interne `5000`. L'API utilise une base
+MongoDB distincte.
+
+Chaque Nginx d'API monte un certificat auto-signé contenant l'adresse IP du
+serveur comme Subject Alternative Name. OpenSSL doit être installé sur les
+hôtes. Générer chaque certificat une seule fois sur son serveur avec
+`sh generate-api-certs.sh movies` sur srv2 et
+`sh generate-api-certs.sh users` sur srv3. Le script ne génère que le
+certificat demandé afin que chaque clé privée reste sur son serveur. Les
+fichiers restent dans les dossiers `nginx/certs` de chaque service, ignorés par
+Git. Les APIs sont
+accessibles directement via `https://10.11.7.132:5001/api/...` et
+`https://10.11.7.133:5002/api/...`, ou via `https://10.11.7.131/api/...` à
+travers le Nginx Web. Le service Web utilise aussi son Nginx sur
+`http://nginx:8080` pour les appels internes. Ce port `8080` n'est pas publié
+sur l'hôte.
 
 Les services Flask communiquent avec leurs bases par le réseau docker, avec
 les noms `db_movies` et `db_users` et le port MongoDB interne `27017`. Les
@@ -64,11 +78,13 @@ le fichier d'environnement correspondant sont nécessaires.
 cd web_service
 docker compose up -d --build
 
-# srv2 — API Films/Séries et MongoDB
+# srv2 — depuis la racine du dépôt sur srv2
+sh generate-api-certs.sh movies
 cd movies_service
 docker compose up -d --build
 
-# srv3 — API Utilisateurs et MongoDB
+# srv3 — depuis la racine du dépôt sur srv3
+sh generate-api-certs.sh users
 cd users_service
 docker compose up -d --build
 ```
@@ -81,8 +97,12 @@ paramètres attendus sans publier de secrets réels.
 
 - Le trafic entre le navigateur et srv1 est chiffré par HTTPS. Le certificat
   utilisé est auto-signé et correspond à l'adresse `10.11.7.131`.
-- Les échanges entre srv1 et les APIs de srv2 et srv3 utilisent actuellement
-  HTTP sur le réseau privé ; ils ne sont donc pas chiffrés.
+- Les Nginx des APIs utilisent aussi des certificats auto-signés. Le trafic
+  entre les Nginx srv1 et srv2/srv3 est chiffré en HTTPS, mais srv1 ne valide
+  pas ces certificats auto-signés. Pour les clients directs, les certificats
+  ne sont pas approuvés par une autorité de certification et le navigateur
+  affiche un avertissement. Le port `8080` entre les conteneurs Web et Nginx
+  reste privé et utilise HTTP.
 - Les règles pare-feu prévues pour les trois serveurs sont décrites dans
   [firewall_rules/rules.md](./firewall_rules/rules.md). Elles prévoient de
   limiter l'accès aux APIs à srv1. Leur application dépend de la configuration

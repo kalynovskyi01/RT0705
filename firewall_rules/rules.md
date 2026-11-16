@@ -14,8 +14,8 @@ Le réseau utilisé est `10.11.7.128/28`, avec la passerelle `10.11.7.142`.
 | Serveur | Adresse | Flux entrants prévus |
 |---|---|---|
 | srv1 — Web | `10.11.7.131` | SSH TCP/22 et HTTPS TCP/443 depuis IPv4 |
-| srv2 — API Films/Séries | `10.11.7.132` | SSH TCP/22 depuis IPv4 ; API TCP/5001 depuis srv1 |
-| srv3 — API Utilisateurs | `10.11.7.133` | SSH TCP/22 depuis IPv4 ; API TCP/5002 depuis srv1 |
+| srv2 — API Films/Séries | `10.11.7.132` | SSH TCP/22 depuis IPv4 ; Nginx API HTTPS TCP/5001 depuis srv1 |
+| srv3 — API Utilisateurs | `10.11.7.133` | SSH TCP/22 depuis IPv4 ; Nginx API HTTPS TCP/5002 depuis srv1 |
 
 La politique générale refuse les connexions entrantes non autorisées et permet
 les connexions sortantes. Aucun accès distant à MongoDB n'est prévu : ses ports
@@ -62,11 +62,17 @@ n'est ajoutée pour TCP/80 ou TCP/5000.
 sudo ufw allow from 10.11.7.131 to 10.11.7.132 port 5001 proto tcp
 ```
 
+Le port hôte `5001` est publié par le conteneur Nginx HTTPS ; le conteneur
+Flask de l'API n'expose que son port interne `5000`.
+
 ### srv3 — API Utilisateurs
 
 ```bash
 sudo ufw allow from 10.11.7.131 to 10.11.7.133 port 5002 proto tcp
 ```
+
+Le port hôte `5002` est publié par le conteneur Nginx HTTPS ; le conteneur
+Flask de l'API n'expose que son port interne `5000`.
 
 Les règles API désignent srv1 comme source autorisée. Avant activation, les
 règles UFW existantes doivent être examinées afin de supprimer toute ancienne

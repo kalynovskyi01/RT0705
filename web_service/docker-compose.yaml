@@ -6,6 +6,9 @@ services:
       dockerfile: dockerfile
     env_file:
       - ./flask_web/.env
+    environment:
+      API_BASE_URL: http://nginx:8080
+      USERS_API_URL: http://nginx:8080
 
     restart: unless-stopped
 

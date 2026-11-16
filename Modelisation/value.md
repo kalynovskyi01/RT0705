@@ -70,17 +70,15 @@ DEBUG=false
 
 ```dotenv
 SECRET_KEY=CLE_FLASK_WEB_A_REMPLACER
-API_BASE_URL=http://192.0.2.10:5001
-USERS_API_URL=http://192.0.2.11:5002
+API_BASE_URL=http://nginx:8080
+USERS_API_URL=http://nginx:8080
 USERS_API_SECRET=MEME_SECRET_QUE_USERS_API_A_REMPLACER
 FLASK_DEBUG=false
 ```
 
-- `API_BASE_URL` est l'adresse de l'API Films/Séries sur srv2.
-- `USERS_API_URL` est l'adresse de l'API Utilisateurs sur srv3.
-- Remplacez les adresses d'exemple par celles de vos serveurs. Le projet utilise
-  actuellement HTTP sur le réseau privé ; si vous activez TLS entre les
-  serveurs, utilisez `https://`.
+- Dans le Compose Web, ces deux adresses sont remplacées par
+  `http://nginx:8080`. Nginx transmet `/api/users/` à srv3 et `/api/` à srv2.
+  Le port `8080` n'est accessible que sur le réseau Docker du service Web.
 - `USERS_API_SECRET` doit être identique à la valeur de `USERS_API_SECRET`
   dans `users_service/.env`.
 - `SECRET_KEY` doit être propre au service Web et généré aléatoirement.

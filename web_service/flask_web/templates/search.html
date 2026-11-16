@@ -8,9 +8,9 @@
     <!-- Search header -->
     <div class="search-header">
 
-        <h1>Rechercher un film ou une série</h1>
+        <h1>Seacrh/h1>
 
-        <p>Découvrez vos films et séries préférés.</p>
+        <p>Search your favorites movies and tvshows</p>
 
         <!-- Search form -->
         <form action="{{ url_for('main.search') }}"
@@ -26,7 +26,7 @@
             >
 
             <button type="submit">
-                Rechercher
+                find
             </button>
 
         </form>
@@ -47,7 +47,7 @@
     {% if query %}
 
         <div class="search-header">
-            <h1>Résultats pour "{{ query }}"</h1>
+            <h1>What we found for "{{ query }}"</h1>
         </div>
 
 
@@ -60,7 +60,7 @@
                 <div class="search-category">
 
                     <h2>
-                        Films
+                        Movies
                         <span>({{ movies|length }})</span>
                     </h2>
 
@@ -147,7 +147,7 @@
                 <div class="search-category">
 
                     <h2>
-                        Séries TV
+                        TV Shows
                         <span>({{ tvshows|length }})</span>
                     </h2>
 

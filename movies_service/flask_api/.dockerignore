@@ -1,9 +1,21 @@
 .git
 .gitignore
 Dockerfile
+dockerfile
 docker-compose.yaml
 .dockerignore
 
-__pycache__/
-*.pyc
-*.pyo
+**/.env
+**/.gitignore
+**/.dockerignore
+**/.venv/
+**/venv/
+**/__pycache__/
+**/*.py[cod]
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+**/certs/
+**/*.crt
+**/*.key
+**/*.pem

@@ -92,17 +92,82 @@ sudo ufw status verbose
 sudo ufw status numbered
 ```
 
-## 6. Limite liée aux ports Docker
+## 6. Filtrage des ports publiés par Docker (`DOCKER-USER`)
 
-Les APIs sont publiées par Docker sur les ports hôte TCP/5001 et TCP/5002.
-Selon le chemin réseau utilisé par Docker, les paquets redirigés vers un
-conteneur peuvent ne pas être filtrés par les règles UFW classiques de la
-chaîne d'entrée. Ce document n'inclut volontairement aucune règle de
-transfert propre à Docker.
+### Pourquoi UFW ne suffit pas
 
-En conséquence, les règles UFW ci-dessus décrivent la politique souhaitée,
-mais ne garantissent pas à elles seules que les ports API publiés par Docker
-soient accessibles uniquement depuis srv1. Cette restriction doit être
-confirmée au niveau de la passerelle réseau ou du pare-feu réseau. Les
-connexions SSH restent, conformément au périmètre du projet, autorisées depuis
-toutes les adresses IPv4.
+Docker publie les ports `5001` et `5002` avec une règle NAT (DNAT) appliquée
+dès l'arrivée du paquet. Le trafic est ensuite routé vers le conteneur par la
+chaîne `FORWARD`, et non par la chaîne `INPUT` où se trouvent les règles UFW
+de la section 4. Sans règle supplémentaire, les APIs restent donc joignables
+depuis toute machine du réseau, même avec UFW actif.
+
+Docker réserve la chaîne `DOCKER-USER` à ce besoin : elle est parcourue avant
+ses propres règles et Docker ne la modifie pas. Après la traduction d'adresse,
+le port de destination vu dans cette chaîne est le port du conteneur (`443`) ;
+la règle utilise donc `conntrack --ctorigdstport` pour filtrer sur le port
+d'origine publié sur l'hôte (`5001` ou `5002`).
+
+### srv2 — API Films/Séries
+
+Ajouter à la fin de `/etc/ufw/after.rules` :
+
+```text
+# Accès au port Docker 5001 réservé à srv1
+*filter
+:DOCKER-USER - [0:0]
+-A DOCKER-USER -p tcp -m conntrack --ctorigdstport 5001 --ctdir ORIGINAL ! -s 10.11.7.131 -j DROP
+COMMIT
+```
+
+### srv3 — API Utilisateurs
+
+Ajouter à la fin de `/etc/ufw/after.rules` :
+
+```text
+# Accès au port Docker 5002 réservé à srv1
+*filter
+:DOCKER-USER - [0:0]
+-A DOCKER-USER -p tcp -m conntrack --ctorigdstport 5002 --ctdir ORIGINAL ! -s 10.11.7.131 -j DROP
+COMMIT
+```
+
+srv1 n'a pas besoin de cette règle : son seul port publié, `443`, doit rester
+accessible à tous les clients.
+
+### Application et persistance
+
+Placer la règle dans `after.rules` la rend persistante : UFW la recharge au
+démarrage et à chaque `ufw reload`. La déclaration `:DOCKER-USER - [0:0]`
+vide puis recrée le contenu de la chaîne, ce qui évite les doublons.
+
+```bash
+sudo ufw reload
+sudo iptables -L DOCKER-USER -n -v --line-numbers
+```
+
+La règle ne s'applique qu'aux nouvelles connexions ; les connexions déjà
+établies se terminent normalement.
+
+### Vérification
+
+```bash
+# Depuis srv1 : réponse attendue 200
+curl -s -o /dev/null -w '%{http_code}\n' --cacert web_service/api-certs/api-ca-bundle.crt https://10.11.7.132:5001/api/health
+
+# Depuis une autre machine du réseau : délai dépassé attendu
+curl -k --max-time 5 https://10.11.7.132:5001/api/health
+```
+
+Les compteurs de paquets affichés par `iptables -L DOCKER-USER -n -v`
+augmentent lorsque des connexions sont refusées.
+
+### Limites
+
+- Ces règles s'appliquent au moteur de pare-feu `iptables` de Docker, utilisé
+  par défaut (Docker 29 sur des hôtes `iptables-nft`). Si Docker est
+  configuré avec le moteur `nftables`, la chaîne `DOCKER-USER` n'existe pas et
+  un filtrage équivalent doit être écrit en nftables.
+- Le filtrage repose sur l'adresse IP source. Il suppose que le réseau
+  `10.11.7.128/28` empêche l'usurpation de l'adresse de srv1.
+- L'API Utilisateurs reste en plus protégée par la clé `X-API-Key`.

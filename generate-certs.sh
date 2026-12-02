@@ -2,7 +2,7 @@
 set -eu
 
 if [ "$#" -ne 1 ]; then
-    printf 'Usage: sh generate-api-certs.sh movies|users|web\n' >&2
+    printf 'Usage: sh generate-certs.sh movies|users|web\n' >&2
     exit 2
 fi
 
@@ -20,7 +20,7 @@ case "$1" in
         cert_path=web_service/nginx/certs
         ;;
     *)
-        printf 'Usage: sh generate-api-certs.sh movies|users|web\n' >&2
+        printf 'Usage: sh generate-certs.sh movies|users|web\n' >&2
         exit 2
         ;;
 esac

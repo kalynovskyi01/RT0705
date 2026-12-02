@@ -1,0 +1,92 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+title Diagramme de Classes - Gestion des Films / Séries et Utilisateurs
+
+package "MongoDB rt0705_video" {
+
+    class Genre {
+        +int id
+        +String name
+    }
+
+    class Movie <<collection movies>> {
+        +String id
+        +int tmdb_id {unique}
+        +bool adult
+        +String title
+        +String original_title
+        +String overview
+        +String release_date [0..1]
+        +String poster_path [0..1]
+        +float vote_average [0..1]
+        +String original_language
+        +String trailer_path [0..1]
+        +String directed_by [0..1]
+        +List<Genre> genres
+    }
+
+    class TVShow <<collection series>> {
+        +String id
+        +int tmdb_id {unique}
+        +bool adult
+        +String name
+        +String original_name
+        +String overview
+        +String first_air_date [0..1]
+        +String poster_path [0..1]
+        +float vote_average [0..1]
+        +String original_language
+        +String trailer_path [0..1]
+        +List<String> created_by
+        +List<Genre> genres
+    }
+}
+
+package "MongoDB rt0705_users" {
+
+    class User <<collection users>> {
+        +ObjectId _id
+        +String username
+        +String email
+        +String password_hash
+        +String first_name
+        +String last_name
+        +String avatar [0..1]
+        +Favorites favorites
+        +DateTime created_at
+        +bool is_active
+    }
+
+    
+
+    class Favorites <<embedded>> {
+        +List<int> movies
+        +List<int> tvshows
+    }
+}
+
+' Relations
+Movie "1" *-- "0..*" Genre : genres
+TVShow "1" *-- "0..*" Genre : genres
+
+
+User "1" *-- "1" Favorites : favorites
+
+Favorites "0..*" ..> "0..*" Movie : movies (tmdb_id)
+Favorites "0..*" ..> "0..*" TVShow : tvshows (tmdb_id)
+
+note right of Favorites
+  Les favoris sont stockés dans le document
+  User sous forme de listes d'identifiants TMDB
+  (pas de collection séparée).
+  Le lien vers Movie / TVShow est logique :
+  les deux services ont chacun leur base MongoDB.
+end note
+
+note bottom of Genre
+  Genre est intégré (embedded)
+  dans les documents Movie et TVShow.
+end note
+
+@enduml

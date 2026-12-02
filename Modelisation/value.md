@@ -14,7 +14,6 @@ les adresses privées réelles des serveurs.
 ```dotenv
 SECRET_KEY=CLE_FLASK_MOVIES_A_REMPLACER
 TMDB_API_TOKEN=JETON_TMDB_A_REMPLACER
-TMDB_API_KEY=MEME_JETON_TMDB_A_REMPLACER
 MONGO_LOGIN=UTILISATEUR_ADMIN_MONGO_A_REMPLACER
 MONGO_PASSWORD=MOT_DE_PASSE_ADMIN_MONGO_A_REMPLACER
 MONGO_API_PASSWORD=MOT_DE_PASSE_UTILISATEUR_API_MONGO_A_REMPLACER
@@ -26,9 +25,8 @@ PORT=5000
 
 - `SECRET_KEY` protège les fonctions Flask qui nécessitent une clé secrète ;
   utilisez une longue valeur aléatoire.
-- `TMDB_API_TOKEN` est lu par le service TMDB. La configuration lit aussi
-  `TMDB_API_KEY` : gardez les deux valeurs identiques tant que ces deux noms
-  existent dans le code.
+- `TMDB_API_TOKEN` est le jeton d'accès (Bearer) à l'API TMDB, lu par
+  `services/tmdb_service.py`.
 - `MONGO_LOGIN` et `MONGO_PASSWORD` servent à initialiser le compte
   administrateur MongoDB. L'API ne devrait pas se connecter avec ce compte.
 - `MONGO_API_PASSWORD` est le mot de passe du compte applicatif créé par

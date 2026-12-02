@@ -835,3 +835,14 @@ input {
 .favorite-button:hover {
     background-color: #b20710;
 }
+/* Bouton favori quand le contenu est déjà dans les favoris */
+.favorite-button.is-favorite {
+    background-color: transparent;
+    color: #e50914;
+    border: 2px solid #e50914;
+}
+
+.favorite-button.is-favorite:hover {
+    background-color: #e50914;
+    color: white;
+}

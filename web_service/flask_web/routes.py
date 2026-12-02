@@ -10,6 +10,22 @@ from services.api_service import APIService
 main = Blueprint("main", __name__)
 
 
+def is_favorite(category, tmdb_id):
+    """Indique si le contenu est dans les favoris de l'utilisateur connecté."""
+    user_id = session.get("user_id")
+
+    if not user_id:
+        return False
+
+    users_api = current_app.extensions["users_api_service"]
+    result, status = users_api.get_favorites(user_id)
+
+    if status != 200:
+        return False
+
+    return tmdb_id in result.get("favorites", {}).get(category, [])
+
+
 @main.route("/")
 def index():
 
@@ -52,6 +68,7 @@ def movie_details(tmdb_id):
         return render_template(
             "movie.html",
             movie=movie,
+            is_favorite=is_favorite("movies", tmdb_id),
             image_url=APIService.IMAGE_URL,
             backdrop_url=APIService.BACKDROP_URL
         )
@@ -77,6 +94,7 @@ def tvshow_details(tmdb_id):
         return render_template(
             "tvshow.html",
             tvshow=tvshow,
+            is_favorite=is_favorite("tvshows", tmdb_id),
             image_url=APIService.IMAGE_URL,
             backdrop_url=APIService.BACKDROP_URL
         )

@@ -66,18 +66,38 @@
                         <strong>TMDB ID :</strong>
                         {{ tvshow.tmdb_id }}
                     </p>
-</p>
 
-<form method="POST"
-      action="{{ url_for('main.add_favorite',
-                         category='tvshows',
-                         tmdb_id=tvshow.tmdb_id) }}">
-
-    <button type="submit" class="favorite-button">
-        ♥ Add to Favorites
-    </button>
-
-</form>
+                    {% if session.get("user_id") %}
+                        {% if is_favorite %}
+                        <form method="POST"
+                              action="{{ url_for(
+                                  'main.remove_favorite',
+                                  category='tvshows',
+                                  tmdb_id=tvshow.tmdb_id
+                              ) }}">
+                            <button type="submit" class="favorite-button is-favorite">
+                                ♥ Remove from Favorites
+                            </button>
+                        </form>
+                        {% else %}
+                        <form method="POST"
+                              action="{{ url_for(
+                                  'main.add_favorite',
+                                  category='tvshows',
+                                  tmdb_id=tvshow.tmdb_id
+                              ) }}">
+                            <button type="submit" class="favorite-button">
+                                ♡ Add to Favorites
+                            </button>
+                        </form>
+                        {% endif %}
+                    {% else %}
+                    <p>
+                        <a href="{{ url_for('main.login') }}">
+                            Log in to add this TV show to your favorites.
+                        </a>
+                    </p>
+                    {% endif %}
                 </div>
 
                 <h2>Genres</h2>

@@ -28,3 +28,7 @@ client = MongoClient(
 db = client[Config.MONGO_DATABASE]
 
 users_collection = db["users"]
+
+# Unicité des comptes : empêche deux utilisateurs avec le même email ou username
+users_collection.create_index("email", unique=True)
+users_collection.create_index("username", unique=True)

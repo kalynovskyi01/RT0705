@@ -57,27 +57,27 @@ def movie_details(tmdb_id):
     tmdb = current_app.extensions["tmdb_service"]
     repository = current_app.extensions["movie_repository"]
 
+    movie = repository.find_by_tmdb_id(tmdb_id)
+
+    # Cache MongoDB : un film enregistré depuis la page d'accueil ou la
+    # recherche n'a pas encore ses détails (directed_by vaut None).
+    if movie is not None and movie.directed_by is not None:
+        print(f"[MONGODB] Movie found: {movie.title}")
+        return jsonify(serialize_item(movie)), 200
+
     try:
-        movie = repository.find_by_tmdb_id(tmdb_id)
-
-        if movie is not None:
-            print(f"[MONGODB] Movie found: {movie.title}")
-
-            if tmdb_id == 0:
-                return jsonify(serialize_item(movie)), 200
-
-        else:
-            print(f"[MONGODB] Movie not found: {tmdb_id}")
-
-            if tmdb_id == 0:
-                return jsonify({"error": "Movie not found."}), 404
-
-        movie = tmdb.get_movie_details(tmdb_id)
-        repository.save_if_not_exists(movie)
+        movie = repository.update_movie_details(
+            tmdb.get_movie_details(tmdb_id)
+        )
+        print(f"[TMDB] Movie details saved: {movie.title}")
 
         return jsonify(serialize_item(movie)), 200
 
     except RequestException:
+        # TMDB indisponible : on renvoie la version partielle si elle existe
+        if movie is not None:
+            return jsonify(serialize_item(movie)), 200
+
         return jsonify({
             "error": "Unable to retrieve movie details from TMDB."
         }), 503
@@ -88,29 +88,27 @@ def tvshow_details(tmdb_id):
     tmdb = current_app.extensions["tmdb_service"]
     repository = current_app.extensions["tvshow_repository"]
 
+    tvshow = repository.find_by_tmdb_id(tmdb_id)
+
+    # Cache MongoDB : les séries enregistrées depuis la page d'accueil ou la
+    # recherche n'ont pas encore leurs genres (liste vide).
+    if tvshow is not None and tvshow.genres:
+        print(f"[MONGODB] TV Show found: {tvshow.name}")
+        return jsonify(serialize_item(tvshow)), 200
+
     try:
-        tvshow = repository.find_by_tmdb_id(tmdb_id)
-
-        if tvshow is not None:
-            print(f"[MONGODB] TV Show found: {tvshow.name}")
-
-            if tmdb_id == 0:
-                return jsonify(serialize_item(tvshow)), 200
-
-        else:
-            print(f"[MONGODB] TV Show not found: {tmdb_id}")
-
-            if tmdb_id == 0:
-                return jsonify({"error": "TV show not found."}), 404
-
-        detailed_tvshow = tmdb.get_tvshow_details(tmdb_id)
-        tvshow = repository.update(detailed_tvshow)
-
-        print(f"[TMDB] Details updated: {tvshow.name}")
+        tvshow = repository.update(
+            tmdb.get_tvshow_details(tmdb_id)
+        )
+        print(f"[TMDB] TV Show details saved: {tvshow.name}")
 
         return jsonify(serialize_item(tvshow)), 200
 
     except RequestException:
+        # TMDB indisponible : on renvoie la version partielle si elle existe
+        if tvshow is not None:
+            return jsonify(serialize_item(tvshow)), 200
+
         return jsonify({
             "error": "Unable to retrieve TV show details from TMDB."
         }), 503

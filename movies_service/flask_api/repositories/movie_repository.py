@@ -22,8 +22,9 @@ class MovieRepository:
             unique=True
         )
 
-    def save_if_not_exists(self, movie: Movie):
-        movie_data = {
+    def _to_document(self, movie: Movie):
+        """Convert a Movie object into a MongoDB document."""
+        return {
             "tmdb_id": movie.tmdb_id,
             "adult": movie.adult,
             "title": movie.title,
@@ -44,9 +45,11 @@ class MovieRepository:
             ]
         }
 
+    def save_if_not_exists(self, movie: Movie):
+        """Insert a movie only if it is not already stored."""
         self.collection.update_one(
             {"tmdb_id": movie.tmdb_id},
-            {"$setOnInsert": movie_data},
+            {"$setOnInsert": self._to_document(movie)},
             upsert=True
         )
 
@@ -60,21 +63,11 @@ class MovieRepository:
         return movie
 
     def update_movie_details(self, movie: Movie):
+        """Insert or fully update a movie with its TMDB details."""
         self.collection.update_one(
             {"tmdb_id": movie.tmdb_id},
-            {
-                "$set": {
-                    "genres": [
-                        {
-                            "id": genre.id,
-                            "name": genre.name
-                        }
-                        for genre in movie.genres
-                    ],
-                    "directed_by": movie.directed_by,
-                    "trailer_path": movie.trailer_path
-                }
-            }
+            {"$set": self._to_document(movie)},
+            upsert=True
         )
 
         document = self.collection.find_one(

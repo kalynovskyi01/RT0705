@@ -50,9 +50,10 @@ favoris. Nginx reçoit les requêtes HTTPS sur le port hôte `5002` et les
 transmet au conteneur Flask sur le port interne `5000`. L'API utilise une base
 MongoDB distincte.
 
-Chaque Nginx d'API monte un certificat auto-signé contenant l'adresse IP du
-serveur comme Subject Alternative Name. OpenSSL doit être installé sur les
+Chaque Nginx (Web et APIs) monte un certificat auto-signé contenant l'adresse
+IP du serveur comme Subject Alternative Name. OpenSSL doit être installé sur les
 hôtes. Générer chaque certificat une seule fois sur son serveur avec
+`sh generate-api-certs.sh web` sur srv1,
 `sh generate-api-certs.sh movies` sur srv2 et
 `sh generate-api-certs.sh users` sur srv3. Le script ne génère que le
 certificat demandé afin que chaque clé privée reste sur son serveur. Les
@@ -86,6 +87,7 @@ cd users_service
 docker compose up -d --build
 
 # srv1 — depuis la racine du dépôt; remplacer "user" par le compte SSH
+sh generate-api-certs.sh web
 mkdir -p web_service/api-certs
 scp user@10.11.7.132:~/RT0705/movies_service/nginx/certs/server.crt web_service/api-certs/movies-api.crt
 scp user@10.11.7.133:~/RT0705/users_service/nginx/certs/server.crt web_service/api-certs/users-api.crt

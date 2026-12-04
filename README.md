@@ -34,7 +34,7 @@ est disponible dans
 [image PNG](<./Modelisation/Infra/Network/network_plan_rt0705.png>) et
 [source Excalidraw](./Modelisation/Infra/Network/network_plan_rt0705.excalidraw).
 
-![Plan réseau RT0705](<./Modelisation/Infra/Network/network_plan_rt0705(4).png>)
+![Plan réseau RT0705](<./Modelisation/Infra/Network/network_plan_rt0705.png>)
 
 ```text
 Navigateur ── HTTPS :443 ──> srv1 — Nginx ──> Web Flask/Gunicorn :5000
